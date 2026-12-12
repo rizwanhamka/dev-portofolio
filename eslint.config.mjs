@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Liquid Glass UI is vendored verbatim (MIT) and never edited, so it is not linted.
+    "src/components/liquid-glass/**",
   ]),
 ]);
 
