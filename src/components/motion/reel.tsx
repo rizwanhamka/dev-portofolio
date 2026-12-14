@@ -76,7 +76,7 @@ export function Reel({ pieces }: { pieces: MotionPiece[] }) {
         <div className="relative aspect-video overflow-hidden rounded-lg bg-[#0f0f10] shadow-frame">
           {playing ? (
             <iframe
-              src={`https://www.youtube-nocookie.com/embed/${p.youtube}?autoplay=1&rel=0&modestbranding=1`}
+              src={`https://www.youtube-nocookie.com/embed/${p.youtube ?? ""}?autoplay=1&rel=0&modestbranding=1`}
               title={p.title}
               allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
               allowFullScreen

@@ -54,6 +54,14 @@ const CARDS = [
   { src: "/motion/smbc.webp", a: [P, "24cqh", "-7deg"], b: [N, "29cqh", "7deg"], sway: "-0.7s" },
 ];
 
+// The timeline strip under the type: one segment per scene, with the playhead running on the loop's own clock
+const SEGMENTS = [
+  { label: "MOTION", from: 0, to: 29 },
+  { label: "VFX · 3D · BUMPERS", from: 29, to: 59.5 },
+  { label: "LET'S MAKE IT MOVE", from: 59.5, to: 100 },
+];
+const DEPTH = [16, -12, 20, -16]; // how far each sticker leans away from the pointer, in px
+
 function Letters({ text, scene, base, step = 0.035, k = 0 }: { text: string; scene: 2 | 3; base: number; step?: number; k?: number }) {
   return (
     <span className="inline-flex whitespace-nowrap">
@@ -90,12 +98,36 @@ export function KineticHero() {
     });
     io.observe(el);
 
+    // Stickers and type lean a few pixels toward the pointer (mouse only, eased by CSS)
+    const lean = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const b = el.getBoundingClientRect();
+      el.style.setProperty("--px", (((e.clientX - b.left) / b.width) * 2 - 1).toFixed(3));
+      el.style.setProperty("--py", (((e.clientY - b.top) / b.height) * 2 - 1).toFixed(3));
+    };
+    const rest = () => {
+      el.style.setProperty("--px", "0");
+      el.style.setProperty("--py", "0");
+    };
+    el.addEventListener("pointermove", lean);
+    el.addEventListener("pointerleave", rest);
+
     // The REC readout follows the loop's own clock, read from a running animation
     const probe = el.querySelector<HTMLElement>("[data-clock]");
     let raf = 0;
     let last = -1;
+    let n = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick);
+      // Safety net: if the observer ever misses an event (tab switch, smooth-scroll jump), the layout rect decides
+      if (++n % 20 === 0 && !document.hidden) {
+        const r = el.getBoundingClientRect();
+        const on = r.bottom > 0 && r.top < window.innerHeight;
+        if (on !== visible) {
+          visible = on;
+          el.toggleAttribute("data-paused", !on);
+        }
+      }
       if (!visible || !probe || !tc.current) return;
       const a = probe.getAnimations()[0];
       const t = a && typeof a.currentTime === "number" ? (a.currentTime / 1000) % LOOP : 0;
@@ -109,6 +141,8 @@ export function KineticHero() {
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
+      el.removeEventListener("pointermove", lean);
+      el.removeEventListener("pointerleave", rest);
     };
   }, []);
 
@@ -128,7 +162,7 @@ export function KineticHero() {
         </span>
       </div>
 
-      <div aria-hidden className="kin-display absolute inset-0 grid place-items-center">
+      <div aria-hidden className="kin-display absolute inset-x-0 top-0 bottom-7 grid place-items-center">
         {/* Stickers: pop in with scene 2, glide to new spots for scene 3 */}
         {CARDS.map((c, i) => (
           <span
@@ -142,6 +176,7 @@ export function KineticHero() {
               ["--by" as string]: c.b[1],
               ["--br" as string]: c.b[2],
               ["--d" as string]: `${i * 0.07}s`,
+              ["--z" as string]: DEPTH[i],
             }}
           >
             <span className="k-sway block overflow-hidden rounded-[10px] border-[5px] border-white bg-raised shadow-frame" style={{ animationDelay: c.sway }}>
@@ -193,6 +228,20 @@ export function KineticHero() {
             </div>
           ))}
         </div>
+      </div>
+
+      {/* A cobalt slab sweeps across at each cut, so one scene turns into the next instead of fading */}
+      <span aria-hidden className="k-wipe" />
+
+      {/* Timeline: segments light up with their scene while the playhead runs */}
+      <div aria-hidden className="k-tl absolute inset-x-0 bottom-0 z-20 h-6 font-mono text-[10px] text-ink-3">
+        {SEGMENTS.map((g, i) => (
+          <span key={g.label} className="k-seg absolute top-0 bottom-0 flex items-end gap-1.5 pb-1" style={{ left: `${g.from}%`, width: `${g.to - g.from}%`, ["--n" as string]: i }}>
+            <span className="k-key">◆</span>
+            <span className="truncate">{g.label}</span>
+          </span>
+        ))}
+        <span className="k-head absolute top-0 bottom-0 left-0 w-px bg-ink" />
       </div>
     </div>
   );

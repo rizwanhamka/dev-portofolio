@@ -8,7 +8,9 @@ export type MotionPiece = {
   category: "Motion Graphic" | "Video" | "3D";
   year: string;
   tools: string[];
-  youtube: string;
+  /** YouTube id; pieces that live elsewhere (Instagram, Drive) use `link` instead. */
+  youtube?: string;
+  link?: string;
   thumb: string;
   note?: string;
 };
@@ -136,6 +138,99 @@ export const motionPieces: MotionPiece[] = [
     tools: ["After Effects", "Premiere Pro", "Blender"],
     youtube: "ovzQirAOQZI",
     thumb: "/motion/tutah.webp",
+  },
+  {
+    slug: "pionirpedia",
+    title: "PIONIRpedia",
+    client: "PIONIR Gadjah Mada",
+    category: "Video",
+    year: "2025",
+    tools: ["Premiere Pro", "After Effects"],
+    link: "https://www.instagram.com/p/DMWp6hdvuyA/",
+    thumb: "/motion/pedia.webp",
+    note: "Colour grading, VFX and motion graphics",
+  },
+  {
+    slug: "pionir-recap-day1",
+    title: "Recap, PIONIR day 1",
+    client: "PIONIR Gadjah Mada",
+    category: "Video",
+    year: "2025",
+    tools: ["Premiere Pro", "After Effects"],
+    link: "https://www.instagram.com/p/DM7z0xzPhem/",
+    thumb: "/motion/recap1.webp",
+  },
+  {
+    slug: "pionir-recap-day5",
+    title: "Recap, PIONIR day 5",
+    client: "PIONIR Gadjah Mada",
+    category: "Video",
+    year: "2025",
+    tools: ["Premiere Pro", "After Effects"],
+    link: "https://www.instagram.com/p/DNGEzDvvfDf/",
+    thumb: "/motion/recap5.webp",
+  },
+  {
+    slug: "kkn-environment",
+    title: "3D environment for KKN PPM UGM",
+    client: "KKN PPM UGM",
+    category: "3D",
+    year: "2025",
+    tools: ["Blender", "Unreal Engine", "After Effects"],
+    youtube: "ABv0M6V2oh0",
+    thumb: "/motion/kkn3d.webp",
+    note: "Compositing only",
+  },
+  {
+    slug: "talk-sv",
+    title: "3 Minute Talk",
+    client: "Humas SV UGM",
+    category: "Motion Graphic",
+    year: "2025",
+    tools: ["Premiere Pro", "After Effects"],
+    link: "https://www.youtube.com/@SekolahVokasiUGM1",
+    thumb: "/motion/talk.webp",
+  },
+  {
+    slug: "personal-conversation",
+    title: "Personal project",
+    client: "Personal",
+    category: "Motion Graphic",
+    year: "2025",
+    tools: ["After Effects"],
+    youtube: "_irD8ibs5Bs",
+    thumb: "/motion/personal.webp",
+  },
+  {
+    slug: "advertisement",
+    title: "Advertisement",
+    client: "Personal",
+    category: "Motion Graphic",
+    year: "2025",
+    tools: ["After Effects", "Blender"],
+    youtube: "t_agRrzQcQU",
+    thumb: "/motion/advert.webp",
+  },
+  {
+    slug: "mvs-compositing",
+    title: "MVs and compositing",
+    client: "Personal",
+    category: "Motion Graphic",
+    year: "2025",
+    tools: ["After Effects", "Photoshop"],
+    link: "https://www.instagram.com/zwnzs/",
+    thumb: "/motion/mvs.webp",
+    note: "Manga animation, text animation and compositing",
+  },
+  {
+    slug: "room-3d",
+    title: "3D modelling",
+    client: "Personal",
+    category: "3D",
+    year: "2025",
+    tools: ["Blender"],
+    link: "https://rizwanworks.carrd.co/",
+    thumb: "/motion/model3d.webp",
   },
   {
     slug: "tracking-typography",

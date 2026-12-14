@@ -32,6 +32,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // before React hydrates, so the opening never flashes on a link to a section (/#work). Only this element's
     // own attributes are exempt; everything inside is still checked.
     <html lang="en" className="h-full" suppressHydrationWarning>
+      <head>
+        {/* A link to a home section (/#work) skips the opening; this hides it before paint. Lives here, not in the page, because React will not run a script rendered on the client. */}
+        <script dangerouslySetInnerHTML={{ __html: `if(location.pathname==="/"&&location.hash.length>1)document.documentElement.setAttribute("data-entered","")` }} />
+      </head>
       <body className="flex min-h-full flex-col bg-page text-ink">
         <a
           href="#main"

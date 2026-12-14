@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type PointerEvent } from "react";
-import { Play } from "lucide-react";
+import { ArrowUpRight, Play } from "lucide-react";
 import type { MotionPiece } from "@/lib/content/motion";
 import { cn } from "@/lib/cn";
 
@@ -28,7 +28,7 @@ export function MotionTile({ piece, className, compact }: { piece: MotionPiece; 
   return (
     <figure className={cn("group", className)}>
       <div ref={frame} onPointerMove={lean} onPointerLeave={rest} className="tile-lean reveal-media relative aspect-video overflow-hidden rounded-lg bg-[#0f0f10]">
-        {playing ? (
+        {playing && piece.youtube ? (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${piece.youtube}?autoplay=1&rel=0&modestbranding=1`}
             title={piece.title}
@@ -37,16 +37,16 @@ export function MotionTile({ piece, className, compact }: { piece: MotionPiece; 
             className="absolute inset-0 h-full w-full"
           />
         ) : (
-          <button onClick={() => setPlaying(true)} className="absolute inset-0 block h-full w-full" aria-label={`Play ${piece.title}`}>
+          <Wrapper piece={piece} onPlay={() => setPlaying(true)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={piece.thumb} alt="" loading="lazy" decoding="async" className="tile-img h-full w-full object-cover" />
             <span className="absolute inset-0 grid place-items-center">
               <span className="grid size-12 place-items-center rounded-full bg-white/90 text-ink shadow-float transition-transform duration-150 ease-out group-hover:scale-105">
-                <Play size={18} strokeWidth={1.5} className="translate-x-px" />
+                {piece.youtube ? <Play size={18} strokeWidth={1.5} className="translate-x-px" /> : <ArrowUpRight size={18} strokeWidth={1.5} />}
               </span>
             </span>
             <span className="absolute top-3 left-3 rounded-[4px] bg-black/55 px-1.5 py-0.5 font-mono text-[11px] text-white/85">{piece.category}</span>
-          </button>
+          </Wrapper>
         )}
       </div>
       <figcaption className="mt-3">
@@ -62,5 +62,22 @@ export function MotionTile({ piece, className, compact }: { piece: MotionPiece; 
         )}
       </figcaption>
     </figure>
+  );
+}
+
+/** A press plays in place when the piece is on YouTube; otherwise it opens where the piece lives. */
+function Wrapper({ piece, onPlay, children }: { piece: MotionPiece; onPlay: () => void; children: React.ReactNode }) {
+  const cls = "absolute inset-0 block h-full w-full";
+  if (piece.youtube) {
+    return (
+      <button onClick={onPlay} className={cls} aria-label={`Play ${piece.title}`}>
+        {children}
+      </button>
+    );
+  }
+  return (
+    <a href={piece.link} target="_blank" rel="noreferrer" className={cls} aria-label={`Open ${piece.title}`}>
+      {children}
+    </a>
   );
 }

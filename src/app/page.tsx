@@ -53,12 +53,6 @@ export default function Home() {
 
   return (
     <>
-      {/* A link to a section (/#work) skips the opening; this hides it before paint */}
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `if(location.hash.length>1)document.documentElement.setAttribute("data-entered","")`,
-        }}
-      />
       <IntroGate />
 
       {/* Hero ------------------------------------------------------------------------------ */}

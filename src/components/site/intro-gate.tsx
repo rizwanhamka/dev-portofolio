@@ -27,7 +27,8 @@ const TURN = {
   from: "center" as SweepFrom,
   // Deep, vivid, light, pale: the site's cobalt
   colors: ["#0b1a73", "#2547f4", "#8094ff", "#e4e9ff"] as const,
-  tune: { edge: 30, tones: 0.15, linger: 0.3, sink: 1, beat: 380 },
+  // `wave`: a lighter lens than the kit's default (shorter blur kernels, fewer particles); the turn reads the same
+  tune: { edge: 30, tones: 0.15, linger: 0.3, sink: 1, beat: 380, wave: { blur: 7, blurAhead: 36, blurBehind: 96, particleCount: 48 } },
 };
 
 /** Whether the gate has been passed in this page load. Resets on reload; survives in-app navigation. */
@@ -35,27 +36,56 @@ let passed = false;
 const noop = () => () => {};
 const skipGate = () => passed || window.location.hash.length > 1;
 
-/** Everything a visitor will open next: fetched while they read the opening line. */
-function preloadTasks(prefetch: (href: string) => void): Promise<unknown>[] {
-  const routes = ["/lab", "/motion", "/system", "/resume", ...projects.map((p) => `/work/${p.slug}`)];
-  routes.forEach((r) => prefetch(r));
-  return [
-    document.fonts?.ready ?? Promise.resolve(),
-    import("@/components/modules/erd"),
-    import("@/components/modules/api"),
-    import("@/components/modules/flow"),
-    import("@/components/modules/pipeline"),
-    import("@/components/modules/chiffon"),
-    import("@/components/modules/lsp"),
-    import("@/components/modules/real"),
-    import("@/components/modules/motionit"),
-    import("@/components/modules/cvaudit"),
-    import("@/components/modules/previews"),
-    import("@/components/ml/phishing"),
-    import("@/components/ml/regression"),
-    import("@/components/ml/kmeans"),
-  ];
+/**
+ * Caps the pixel ratio the opening's canvases are made at. The kit draws the page into pictures and
+ * runs the wave over them at the device's ratio (up to 2x: four times the pixels on a retina screen),
+ * which is where the slide's weight is. At 1.25x it reads the same through a 1.7 s turn.
+ */
+function capPixelRatio(max: number) {
+  const own = Object.getOwnPropertyDescriptor(window, "devicePixelRatio");
+  const real = () => (own?.get ? Number(own.get.call(window)) : window.devicePixelRatio) || 1;
+  if (real() <= max) return () => {};
+  Object.defineProperty(window, "devicePixelRatio", { configurable: true, get: () => Math.min(max, real()) });
+  return () => {
+    if (own) Object.defineProperty(window, "devicePixelRatio", own);
+    else delete (window as { devicePixelRatio?: number }).devicePixelRatio;
+  };
 }
+
+type Task = () => Promise<unknown>;
+
+/** What the slide waits for: the fonts, and the next pages' routes. Small. */
+function criticalTasks(prefetch: (href: string) => void): Promise<unknown>[] {
+  ["/lab", "/motion", "/system", "/resume"].forEach(prefetch);
+  return [document.fonts?.ready ?? Promise.resolve()];
+}
+
+/**
+ * Everything else a visitor will open (every case-study module and route), one piece at a time in idle
+ * moments, so it never competes with the slide or the wave for the main thread. It stops while the
+ * slide is held or the wave is playing, and carries on once the portfolio is showing.
+ */
+function backgroundTasks(prefetch: (href: string) => void): Task[] {
+  const mods: Task[] = [
+    () => import("@/components/modules/erd"),
+    () => import("@/components/modules/api"),
+    () => import("@/components/modules/flow"),
+    () => import("@/components/modules/pipeline"),
+    () => import("@/components/modules/chiffon"),
+    () => import("@/components/modules/lsp"),
+    () => import("@/components/modules/real"),
+    () => import("@/components/modules/motionit"),
+    () => import("@/components/modules/cvaudit"),
+    () => import("@/components/modules/previews"),
+    () => import("@/components/ml/phishing"),
+    () => import("@/components/ml/regression"),
+    () => import("@/components/ml/kmeans"),
+  ];
+  const routes: Task[] = projects.map((p) => async () => prefetch(`/work/${p.slug}`));
+  return [...mods, ...routes];
+}
+
+const whenIdle = (cb: () => void) => (typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(cb, { timeout: 1200 }) : window.setTimeout(cb, 120));
 
 export function IntroGate() {
   const router = useRouter();
@@ -65,28 +95,69 @@ export function IntroGate() {
   const [progress, setProgress] = useState({ done: 0, total: 1 });
   const loading = useRef<Promise<unknown> | null>(null);
   const slide = useRef<HTMLDivElement>(null);
+  const holding = useRef(false);
+  const sweeping = useRef(false);
   const open = !entered && !gone;
 
-  // Lock the page under the gate, and start loading everything behind it
+  // Lock the page under the gate, and load behind it
   useEffect(() => {
     if (!open) return;
     const root = document.documentElement;
     root.style.overflow = "hidden";
+    const uncap = capPixelRatio(1);
     if (!loading.current) {
-      const tasks = preloadTasks((href) => router.prefetch(href));
+      const critical = criticalTasks((href) => router.prefetch(href));
+      const rest = backgroundTasks((href) => router.prefetch(href));
+      const total = critical.length + rest.length;
       let done = 0;
-      tasks.forEach((t) =>
-        t.finally(() => {
-          done++;
-          setProgress({ done, total: tasks.length });
-        }),
-      );
-      loading.current = Promise.allSettled(tasks);
+      const tick = () => setProgress({ done: ++done, total });
+      critical.forEach((t) => t.finally(tick));
+      // The slide waits for the critical part only
+      loading.current = Promise.allSettled(critical);
+
+      // The rest in idle time, one at a time. Held while the slide is pulled or the sweep plays, and carried
+      // on afterwards: the loop outlives the opening on purpose, so the case studies are warm once it has turned.
+      const next = () => {
+        const task = rest[0];
+        if (!task) return;
+        if (holding.current) {
+          window.setTimeout(() => whenIdle(next), 300);
+          return;
+        }
+        rest.shift();
+        task()
+          .catch(() => {})
+          .finally(() => {
+            tick();
+            whenIdle(next);
+          });
+      };
+      window.setTimeout(() => whenIdle(next), 600);
     }
     return () => {
       root.style.overflow = "";
+      uncap();
     };
   }, [open, router]);
+
+  // While the thumb is down, or the wave is playing, nothing else loads
+  useEffect(() => {
+    if (!open) return;
+    const el = slide.current;
+    if (!el) return;
+    const down = () => (holding.current = true);
+    const up = () => {
+      if (!sweeping.current) holding.current = false;
+    };
+    el.addEventListener("pointerdown", down);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    return () => {
+      el.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+  }, [open]);
 
   // The page leans in towards the thumb as it is pulled
   useEffect(() => {
@@ -96,6 +167,8 @@ export function IntroGate() {
   }, [open]);
 
   const finish = () => {
+    sweeping.current = false;
+    holding.current = false;
     passed = true;
     document.documentElement.setAttribute("data-entered", "");
     document.documentElement.style.overflow = "";
@@ -103,6 +176,8 @@ export function IntroGate() {
   };
 
   async function explore() {
+    sweeping.current = true;
+    holding.current = true;
     const loaded = loading.current ?? Promise.resolve();
     const pill = slide.current?.querySelector('[role="slider"]');
     if (pill) {

@@ -70,9 +70,11 @@ export function HeroTimeline({ clips, previews }: { clips: Clip[]; previews: Rec
     if (!autoplay || !inView) return;
     let raf = 0;
     let last = performance.now();
+    // Nobody can see the page while the opening is up: hold the playhead, spend nothing
+    const gate = document.querySelector("[data-intro]");
     const tick = (now: number) => {
       // Keeps playing under the pointer; only a drag on the track holds the playhead
-      if (!document.hidden && !scrubbing.current) {
+      if (!document.hidden && !scrubbing.current && !gate?.isConnected) {
         const dt = Math.min(0.1, (now - last) / 1000);
         tRef.current = (tRef.current + dt / LOOP_SECONDS) % 1;
         syncDom(tRef.current);

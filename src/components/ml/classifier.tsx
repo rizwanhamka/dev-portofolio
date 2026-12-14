@@ -22,7 +22,10 @@ const DATASETS: { value: DatasetKey; label: string }[] = [
   { value: "xor", label: "XOR" },
 ];
 
-const RES = 96;
+// The field is sampled coarse while the model is still training (fast frames), then once more at about a
+// third of the canvas's pixels when it settles, so the final picture is sharp.
+const RES_LIVE = 56;
+const RES_MAX = 200;
 const ACCENT = [37, 71, 244];
 const INK = [82, 82, 91];
 
@@ -42,47 +45,78 @@ export function ClassifierPlayground({ compact = false, initial = "moons" as Dat
   const info = MODEL_INFO[model];
   const maxEpochs = model === "mlp" ? 1600 : model === "logistic" ? 500 : 0;
 
-  const draw = useCallback(() => {
-    const canvas = canvasRef.current;
-    const clf = clfRef.current;
-    if (!canvas || !clf) return;
-    const size = canvas.clientWidth;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (canvas.width !== Math.round(size * dpr)) {
-      canvas.width = Math.round(size * dpr);
-      canvas.height = Math.round(size * dpr);
-    }
-    const ctx = canvas.getContext("2d")!;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    // Probability field, drawn small and scaled up smooth
-    if (!fieldRef.current) {
-      fieldRef.current = document.createElement("canvas");
-      fieldRef.current.width = RES;
-      fieldRef.current.height = RES;
-    }
-    const f = fieldRef.current.getContext("2d")!;
-    const img = f.createImageData(RES, RES);
-    for (let j = 0; j < RES; j++) {
-      for (let i = 0; i < RES; i++) {
-        const x = (i / (RES - 1)) * 2 - 1;
-        const y = 1 - (j / (RES - 1)) * 2;
-        const p = clf.predict(x, y);
-        const c = p >= 0.5 ? ACCENT : INK;
-        const edge = Math.abs(p - 0.5) < 0.02;
-        const a = edge ? 0.5 : Math.abs(p - 0.5) * 2 * (p >= 0.5 ? 0.18 : 0.08) + 0.02;
-        const k = (j * RES + i) * 4;
-        img.data[k] = c[0];
-        img.data[k + 1] = c[1];
-        img.data[k + 2] = c[2];
-        img.data[k + 3] = Math.round(a * 255);
+  const draw = useCallback(
+    (settled = true) => {
+      const canvas = canvasRef.current;
+      const clf = clfRef.current;
+      if (!canvas || !clf) return;
+      const size = canvas.clientWidth;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (canvas.width !== Math.round(size * dpr)) {
+        canvas.width = Math.round(size * dpr);
+        canvas.height = Math.round(size * dpr);
       }
-    }
-    f.putImageData(img, 0, 0);
-    ctx.clearRect(0, 0, size, size);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(fieldRef.current, 0, 0, size, size);
+      const ctx = canvas.getContext("2d")!;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // The probability field: a grid of predictions, tinted, then scaled up smooth
+      const RES = settled ? Math.min(RES_MAX, Math.max(RES_LIVE, Math.round((size * dpr) / 4))) : RES_LIVE;
+      if (!fieldRef.current) fieldRef.current = document.createElement("canvas");
+      const fc = fieldRef.current;
+      if (fc.width !== RES) {
+        fc.width = RES;
+        fc.height = RES;
+      }
+      const f = fc.getContext("2d")!;
+      const img = f.createImageData(RES, RES);
+      const grid = new Float32Array(RES * RES);
+      for (let j = 0; j < RES; j++) {
+        for (let i = 0; i < RES; i++) {
+          const x = (i / (RES - 1)) * 2 - 1;
+          const y = 1 - (j / (RES - 1)) * 2;
+          const p = clf.predict(x, y);
+          grid[j * RES + i] = p;
+          const c = p >= 0.5 ? ACCENT : INK;
+          // Fades to nothing at the boundary, so the colour change there is invisible and the line carries it
+          const a = Math.abs(p - 0.5) * 2 * (p >= 0.5 ? 0.2 : 0.09) + 0.045;
+          const k = (j * RES + i) * 4;
+          img.data[k] = c[0];
+          img.data[k + 1] = c[1];
+          img.data[k + 2] = c[2];
+          img.data[k + 3] = Math.round(a * 255);
+        }
+      }
+      f.putImageData(img, 0, 0);
+      ctx.clearRect(0, 0, size, size);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(fc, 0, 0, size, size);
+
+      // The decision boundary (p = 0.5), as a crisp line: marching squares over the grid
+      const at = (v: number) => (v / (RES - 1)) * size;
+      ctx.beginPath();
+      for (let j = 0; j < RES - 1; j++) {
+        for (let i = 0; i < RES - 1; i++) {
+          const va = grid[j * RES + i] - 0.5;
+          const vb = grid[j * RES + i + 1] - 0.5;
+          const vc = grid[(j + 1) * RES + i + 1] - 0.5;
+          const vd = grid[(j + 1) * RES + i] - 0.5;
+          if ((va > 0) === (vb > 0) && (vb > 0) === (vc > 0) && (vc > 0) === (vd > 0)) continue;
+          const pts: number[] = [];
+          if (va > 0 !== vb > 0) pts.push(at(i + va / (va - vb)), at(j)); // top
+          if (vb > 0 !== vc > 0) pts.push(at(i + 1), at(j + vb / (vb - vc))); // right
+          if (vd > 0 !== vc > 0) pts.push(at(i + vd / (vd - vc)), at(j + 1)); // bottom
+          if (va > 0 !== vd > 0) pts.push(at(i), at(j + va / (va - vd))); // left
+          for (let k = 0; k + 3 < pts.length; k += 4) {
+            ctx.moveTo(pts[k], pts[k + 1]);
+            ctx.lineTo(pts[k + 2], pts[k + 3]);
+          }
+        }
+      }
+      ctx.strokeStyle = "rgba(23,23,23,0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.lineCap = "round";
+      ctx.stroke();
 
     // Axes
     ctx.strokeStyle = "rgba(23,23,23,0.08)";
@@ -114,7 +148,9 @@ export function ClassifierPlayground({ compact = false, initial = "moons" as Dat
         ctx.stroke();
       }
     }
-  }, [points, compact]);
+    },
+    [points, compact],
+  );
 
   // (Re)train whenever the data or model changes
   useEffect(() => {
@@ -126,24 +162,42 @@ export function ClassifierPlayground({ compact = false, initial = "moons" as Dat
       clf.step(points, 1);
       raf.current = requestAnimationFrame(() => {
         setStats({ acc: accuracy(clf, points), loss: 0, epoch: 0 });
-        draw();
+        draw(true);
       });
       return () => cancelAnimationFrame(raf.current);
     }
+    // Training runs only while the canvas is on screen, draws a coarse field while it learns and the fine one once,
+    // and updates the numbers a few times a second rather than every frame (a React render per frame was the lag)
+    let visible = true;
+    let frame = 0;
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !done) {
+        cancelAnimationFrame(raf.current);
+        raf.current = requestAnimationFrame(tick);
+      }
+    });
+    if (canvasRef.current) io.observe(canvasRef.current);
+    let done = false;
     const tick = () => {
+      if (!visible) return;
       const batch = model === "mlp" ? 12 : 10;
       const loss = clf.step(points, batch);
       epoch += batch;
-      draw();
-      setStats({ acc: accuracy(clf, points), loss, epoch });
-      if (epoch < maxEpochs) raf.current = requestAnimationFrame(tick);
+      done = epoch >= maxEpochs;
+      draw(done);
+      if (done || ++frame % 6 === 0) setStats({ acc: accuracy(clf, points), loss, epoch });
+      if (!done) raf.current = requestAnimationFrame(tick);
     };
     raf.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf.current);
+    return () => {
+      cancelAnimationFrame(raf.current);
+      io.disconnect();
+    };
   }, [points, model, param, maxEpochs, draw]);
 
   useEffect(() => {
-    const ro = new ResizeObserver(() => draw());
+    const ro = new ResizeObserver(() => draw(true));
     if (canvasRef.current) ro.observe(canvasRef.current);
     return () => ro.disconnect();
   }, [draw]);

@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "upload.wikimedia.org" },
       { protocol: "https", hostname: "www.ksei.co.id" },
+      { protocol: "https", hostname: "www.idclear.co.id" },
+      { protocol: "https", hostname: "pionir.ugm.ac.id" },
+      { protocol: "https", hostname: "sv.ugm.ac.id" },
       { protocol: "https", hostname: "i.ytimg.com" },
     ],
   },
