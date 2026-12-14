@@ -40,7 +40,7 @@ export const profile = {
   ],
 } as const;
 
-export type ExperienceItem = { period: string; role: string; org: string; note: string };
+export type ExperienceItem = { period: string; role: string; org: string; note: string; stack?: string[] };
 
 export const experience: ExperienceItem[] = [
   {
@@ -48,18 +48,21 @@ export const experience: ExperienceItem[] = [
     role: "ML & AI engineer",
     org: "Independent projects · Data Mining & Model Deployment, UGM",
     note: "A phishing detector served from a Hugging Face Space behind a Chrome extension, Hana (a personal AI assistant), Motion It! (an agent-native animation studio) and the InfoGempa earthquake data pipeline",
+    stack: ["scikit-learn","Flask","Hugging Face","Chrome extension"],
   },
   {
     period: "2025 – 2026",
     role: "Full-stack developer",
     org: "BEM KM SV UGM · Yayasan Matholi'ul Huda · Chiffon Wonosari",
     note: "A Next.js and Supabase platform with role-based admin, a multi-site school CMS with an Android app, and a Laravel bakery branch system",
+    stack: ["Next.js","Supabase","Laravel","Android"],
   },
   {
     period: "2024 – 2026",
     role: "Software engineer",
     org: "Software Engineering, Universitas Gadjah Mada",
     note: "A FHIR R4 integration for SATUSEHAT, CI/CD with observability for a library platform, and the interface for the UGM competency certification platform",
+    stack: ["FHIR R4","Docker","GitHub Actions","Grafana"],
   },
   {
     period: "2020 – 2026",

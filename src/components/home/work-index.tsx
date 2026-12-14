@@ -65,7 +65,7 @@ export function WorkIndex({ items, covers }: { items: WorkItem[]; covers: Record
           const span = RHYTHM[i % RHYTHM.length];
           return (
             <li key={p.slug} className={cn(span === 7 ? "md:col-span-7" : span === 5 ? "md:col-span-5" : "md:col-span-4")}>
-              <Link href={`/work/${p.slug}`} className="group block">
+              <Link href={`/work/${p.slug}`} className="group press block">
                 <div
                   className={cn(
                     "flex items-center justify-center rounded-xl bg-wash transition-colors duration-200 group-hover:bg-raised",

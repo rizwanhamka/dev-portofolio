@@ -1,6 +1,6 @@
-import { PageSkeleton } from "@/components/ui/skeleton";
+import { CaseSkeleton } from "@/components/ui/skeleton";
 
-/** Shown while the route streams in. */
+/** Shown while this page streams in: the shape of this page, not a generic one. */
 export default function Loading() {
-  return <PageSkeleton cards={3} />;
+  return <CaseSkeleton />;
 }

@@ -73,7 +73,7 @@ export function Reel({ pieces }: { pieces: MotionPiece[] }) {
       </div>
 
       <div className="tilt-in lg:col-span-8">
-        <div className="relative aspect-video overflow-hidden rounded-lg skel-dark shadow-frame">
+        <div className="relative aspect-video overflow-hidden rounded-lg skel shadow-frame">
           {playing ? (
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${p.youtube ?? ""}?autoplay=1&rel=0&modestbranding=1`}

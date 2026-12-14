@@ -27,7 +27,7 @@ export function MotionTile({ piece, className, compact, eager }: { piece: Motion
 
   return (
     <figure className={cn("group", className)}>
-      <div ref={frame} onPointerMove={lean} onPointerLeave={rest} className="tile-lean reveal-media relative aspect-video overflow-hidden rounded-lg skel-dark">
+      <div ref={frame} onPointerMove={lean} onPointerLeave={rest} className="tile-lean reveal-media relative aspect-video overflow-hidden rounded-lg skel">
         {playing && piece.youtube ? (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${piece.youtube}?autoplay=1&rel=0&modestbranding=1`}
@@ -67,7 +67,7 @@ export function MotionTile({ piece, className, compact, eager }: { piece: Motion
 
 /** A press plays in place when the piece is on YouTube; otherwise it opens where the piece lives. */
 function Wrapper({ piece, onPlay, children }: { piece: MotionPiece; onPlay: () => void; children: React.ReactNode }) {
-  const cls = "absolute inset-0 block h-full w-full";
+  const cls = "press absolute inset-0 block h-full w-full";
   if (piece.youtube) {
     return (
       <button onClick={onPlay} className={cls} aria-label={`Play ${piece.title}`}>

@@ -63,6 +63,7 @@ export function Dock() {
   }, [pathname]);
 
   const inCase = pathname.startsWith("/work/");
+  const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 
   return (
     <div data-dock="" className="pointer-events-none fixed print:hidden inset-x-0 bottom-4 z-50 flex justify-center px-4 md:bottom-6">
@@ -77,7 +78,15 @@ export function Dock() {
             <GlassButtonGroupSeparator />
           </>
         )}
-        <GlassButtonGroupText className="gap-3 px-3 opacity-100 max-sm:!hidden" aria-label={`Scroll position ${timecode(frames)}`}>
+        {/* As on iOS, a tap on the clock at the edge of the screen takes you back to the top */}
+        <GlassButtonGroupText
+          role="button"
+          tabIndex={0}
+          onClick={toTop}
+          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), toTop())}
+          className="cursor-pointer gap-3 px-3 opacity-100 max-sm:!hidden"
+          aria-label={`Scroll position ${timecode(frames)}. Back to top`}
+        >
           <span className="w-[86px] font-mono text-meta text-ink-2 tabular">{timecode(frames)}</span>
           <span aria-hidden className="relative h-4 w-24">
             <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-ink/15" />

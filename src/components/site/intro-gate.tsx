@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { GlassSlideToConfirm } from "@/components/liquid-glass";
 import { SWEEP, pullPage, sweepFrom, sweepPage, type SweepFrom } from "@/components/liquid-glass/glass-sweep";
 import { Container } from "@/components/ui/layout";
@@ -90,6 +90,7 @@ const whenIdle = (cb: () => void) => (typeof window.requestIdleCallback === "fun
 
 export function IntroGate() {
   const router = useRouter();
+  const pathname = usePathname();
   const entered = useSyncExternalStore(noop, skipGate, () => false);
   const [gone, setGone] = useState(false);
   const [fading, setFading] = useState(false);
@@ -98,7 +99,12 @@ export function IntroGate() {
   const slide = useRef<HTMLDivElement>(null);
   const holding = useRef(false);
   const sweeping = useRef(false);
-  const open = !entered && !gone;
+  // The gate lives in the layout, so it is part of the very first HTML and is the loading screen of "/".
+  // A first visit to any other page counts as having come in: going to "/" later then skips it.
+  const open = !entered && !gone && pathname === "/";
+  useEffect(() => {
+    if (pathname !== "/") document.documentElement.setAttribute("data-entered", "");
+  }, [pathname]);
 
   // Lock the page under the gate, and load behind it
   useEffect(() => {

@@ -10,8 +10,8 @@ import { ProjectCover } from "@/components/site/cover";
 import { HeroTimeline, type Clip } from "@/components/home/hero-timeline";
 import { WorkIndex } from "@/components/home/work-index";
 import { LabStill } from "@/components/home/lab-art";
+import { AttentionText } from "@/components/home/attention-text";
 import { CopyEmail, RoleChips } from "@/components/home/bits";
-import { IntroGate } from "@/components/site/intro-gate";
 import { LazyClassifier } from "@/components/ml/lazy";
 import { MotionStill } from "@/components/motion/still";
 import { MotionTile } from "@/components/motion/tile";
@@ -54,8 +54,6 @@ export default function Home() {
 
   return (
     <>
-      <IntroGate />
-
       {/* Hero ------------------------------------------------------------------------------ */}
       <Container className="pt-8 pb-16 md:pt-16 md:pb-24">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
@@ -163,18 +161,13 @@ export default function Home() {
       <Section id="about" label="About" timecode="04" title="An engineer who learned timing from a timeline" className="border-t border-line bg-wash">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="flex flex-col gap-4 md:col-span-6">
-            <p className="text-[1.0625rem] leading-[1.75rem] text-ink-2">
-              I started with After Effects in 2020 and still take motion work. Six years of client deadlines taught me to plan backwards from the result, keep files
-              tidy for the next person, and notice when something is two frames late.
-            </p>
-            <p className="text-[1.0625rem] leading-[1.75rem] text-ink-2">
-              At UGM I study Software Engineering Technology with a 3.86 GPA. I have shipped institutional systems for my department and the student executive
-              board, designed a chatbot for the provincial government and deployed a phishing model people use from a browser extension.
-            </p>
-            <p className="text-[1.0625rem] leading-[1.75rem] text-ink-2">
-              I am looking for a 4–5 month full-time internship from January 2027, in frontend, full-stack or ML engineering, where I can ship real things with a
-              team that reviews code.
-            </p>
+            <AttentionText
+              paragraphs={[
+                "I started with After Effects in 2020 and still take motion work. Six years of client deadlines taught me to plan backwards from the result, keep files tidy for the next person, and notice when something is two frames late.",
+                "At UGM I study Software Engineering Technology with a 3.86 GPA. I have shipped institutional systems for my department and the student executive board, designed a chatbot for the provincial government and deployed a phishing model people use from a browser extension.",
+                "I am looking for a 4–5 month full-time internship from January 2027, in frontend, full-stack or ML engineering, where I can ship real things with a team that reviews code.",
+              ]}
+            />
             <div className="mt-4 border-t border-line pt-6">
               <Meta>Education</Meta>
               <div className="mt-3 text-body text-ink">{profile.education.school}</div>
@@ -207,11 +200,25 @@ export default function Home() {
             <ol className="mt-3">
               {experience.map((e) => (
                 <li key={e.role} className="grid gap-1 border-t border-line py-5 sm:grid-cols-[120px_1fr]">
-                  <span className="font-mono text-meta text-ink-3 tabular">{e.period}</span>
+                  <span className="font-mono text-meta text-ink-3 tabular">
+                    {e.period}
+                    <span className="mt-1 flex items-center gap-1.5 text-ink-3">
+                      <span aria-hidden className="size-1.5 rounded-full bg-ink-3" /> completed
+                    </span>
+                  </span>
                   <div>
                     <div className="text-body text-ink">{e.role}</div>
                     <div className="text-caption text-ink-2">{e.org}</div>
                     <Caption className="mt-2">{e.note}</Caption>
+                    {e.stack && (
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {e.stack.map((t) => (
+                          <span key={t} className="rounded-full bg-raised px-2 py-0.5 font-mono text-meta text-ink-2">
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </li>
               ))}

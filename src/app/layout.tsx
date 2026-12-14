@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { IntroGate } from "@/components/site/intro-gate";
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/instrument-sans/wght.css";
 import "@fontsource-variable/geist-mono/wght.css";
@@ -43,11 +45,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
+        {/* The opening is in the first HTML, so a fresh load of "/" shows it at once and it doubles as the loading screen */}
+        <Suspense fallback={null}>
+          <IntroGate />
+        </Suspense>
         <Header />
         <main id="main" className="flex-1">
           {children}
         </main>
         <Footer />
+        <div aria-hidden className="edge-blur" />
         <Dock />
         <Toaster />
         <PaletteTrigger
