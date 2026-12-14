@@ -11,7 +11,7 @@ import { WorkIndex } from "@/components/home/work-index";
 import { LabStill } from "@/components/home/lab-art";
 import { CopyEmail, RoleChips } from "@/components/home/bits";
 import { IntroGate } from "@/components/site/intro-gate";
-import { ClassifierPlayground } from "@/components/ml/classifier";
+import { LazyClassifier } from "@/components/ml/lazy";
 import { MotionStill } from "@/components/motion/still";
 import { MotionTile } from "@/components/motion/tile";
 import { awards, experience, profile } from "@/lib/content/profile";
@@ -116,7 +116,7 @@ export default function Home() {
         className="border-t border-line bg-wash"
       >
         <div className="rounded-xl border border-line bg-page p-5 md:p-8">
-          <ClassifierPlayground compact />
+          <LazyClassifier compact />
         </div>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {[

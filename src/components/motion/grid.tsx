@@ -41,7 +41,7 @@ export function MotionGrid({ pieces }: { pieces: MotionPiece[] }) {
       <ul key={kind} className="mt-10 grid grid-cols-1 gap-x-4 gap-y-12 sm:grid-cols-2 lg:grid-cols-12">
         {shown.map((m, i) => (
           <li key={m.slug} className={cn(SPANS[i % SPANS.length], i % 2 ? "drift-b" : "drift-a")}>
-            <MotionTile piece={m} />
+            <MotionTile piece={m} eager={i < 3} />
           </li>
         ))}
       </ul>

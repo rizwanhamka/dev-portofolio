@@ -159,11 +159,11 @@ html[data-entered] [data-intro] {
   display: none;
 }
 /* The dock and toasts wait until the opening has turned */
-body:has([data-intro]) [data-dock] {
+html:not([data-entered]) body:has([data-intro]) [data-dock] {
   display: none;
 }
 /* Behind the opening nothing needs to move: the page is hidden and is read once, when the sweep turns it */
-body:has([data-intro]) :not([data-intro], [data-intro] *) {
+html:not([data-entered]) body:has([data-intro]) :not([data-intro], [data-intro] *) {
   animation-play-state: paused !important;
 }
 
@@ -554,3 +554,20 @@ a:hover .roll > span,
 a:focus-visible .roll > span {
   transform: translateY(-50%);
 }
+
+/* Skeletons: a soft sweep across a placeholder block while content loads. It is the block's own background, so a loaded image simply covers it. */
+.skel, .skel-dark {
+  background-color: var(--color-raised);
+  background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.7) 50%, transparent 70%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  background-position: 150% 0;
+  animation: skel-sweep 1.5s ease-in-out infinite;
+}
+.skel-dark {
+  background-color: #151516;
+  background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.08) 50%, transparent 70%);
+}
+@keyframes skel-sweep { to { background-position: -50% 0; } }
+html[data-motion="calm"] :is(.skel, .skel-dark) { animation: none; }
+@media (prefers-reduced-motion: reduce) { :is(.skel, .skel-dark) { animation: none; } }

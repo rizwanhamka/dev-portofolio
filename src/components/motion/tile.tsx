@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
  * One piece of motion: its thumbnail first, the YouTube player only after a press,
  * so the grid stays light until someone wants to watch.
  */
-export function MotionTile({ piece, className, compact }: { piece: MotionPiece; className?: string; compact?: boolean }) {
+export function MotionTile({ piece, className, compact, eager }: { piece: MotionPiece; className?: string; compact?: boolean; eager?: boolean }) {
   const [playing, setPlaying] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
 
@@ -27,7 +27,7 @@ export function MotionTile({ piece, className, compact }: { piece: MotionPiece; 
 
   return (
     <figure className={cn("group", className)}>
-      <div ref={frame} onPointerMove={lean} onPointerLeave={rest} className="tile-lean reveal-media relative aspect-video overflow-hidden rounded-lg bg-[#0f0f10]">
+      <div ref={frame} onPointerMove={lean} onPointerLeave={rest} className="tile-lean reveal-media relative aspect-video overflow-hidden rounded-lg skel-dark">
         {playing && piece.youtube ? (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${piece.youtube}?autoplay=1&rel=0&modestbranding=1`}
@@ -39,7 +39,7 @@ export function MotionTile({ piece, className, compact }: { piece: MotionPiece; 
         ) : (
           <Wrapper piece={piece} onPlay={() => setPlaying(true)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={piece.thumb} alt="" loading="lazy" decoding="async" className="tile-img h-full w-full object-cover" />
+            <img src={piece.thumb} alt="" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" className="tile-img h-full w-full object-cover" />
             <span className="absolute inset-0 grid place-items-center">
               <span className="grid size-12 place-items-center rounded-full bg-white/90 text-ink shadow-float transition-transform duration-150 ease-out group-hover:scale-105">
                 {piece.youtube ? <Play size={18} strokeWidth={1.5} className="translate-x-px" /> : <ArrowUpRight size={18} strokeWidth={1.5} />}

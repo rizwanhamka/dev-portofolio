@@ -44,7 +44,25 @@ export type ExperienceItem = { period: string; role: string; org: string; note: 
 
 export const experience: ExperienceItem[] = [
   {
-    period: "2020 – now",
+    period: "2024 – 2026",
+    role: "ML & AI engineer",
+    org: "Independent projects · Data Mining & Model Deployment, UGM",
+    note: "A phishing detector served from a Hugging Face Space behind a Chrome extension, Hana (a personal AI assistant), Motion It! (an agent-native animation studio) and the InfoGempa earthquake data pipeline",
+  },
+  {
+    period: "2025 – 2026",
+    role: "Full-stack developer",
+    org: "BEM KM SV UGM · Yayasan Matholi'ul Huda · Chiffon Wonosari",
+    note: "A Next.js and Supabase platform with role-based admin, a multi-site school CMS with an Android app, and a Laravel bakery branch system",
+  },
+  {
+    period: "2024 – 2026",
+    role: "Software engineer",
+    org: "Software Engineering, Universitas Gadjah Mada",
+    note: "A FHIR R4 integration for SATUSEHAT, CI/CD with observability for a library platform, and the interface for the UGM competency certification platform",
+  },
+  {
+    period: "2020 – 2026",
     role: "Motion designer, VFX & 3D artist",
     org: "Rizwan WORKS! (freelance)",
     note: "500+ deliveries for IDX (BEI), KPEI, KSEI and Sribu x Daya, with After Effects scripts that automate the repetitive steps",

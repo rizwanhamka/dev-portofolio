@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import { Container, Section } from "@/components/ui/layout";
 import { Meta } from "@/components/ui/type";
 import { TextLink } from "@/components/ui/bits";
-import { ClassifierPlayground } from "@/components/ml/classifier";
-import { RegressionPlayground } from "@/components/ml/regression";
-import { KMeansPlayground } from "@/components/ml/kmeans";
-import { PhishingLab } from "@/components/ml/phishing";
+import { LazyClassifier, LazyKMeans, LazyPhishing, LazyRegression } from "@/components/ml/lazy";
 
 export const metadata: Metadata = {
   title: "ML lab",
@@ -28,19 +25,19 @@ export default function Lab() {
 
       <Section id="classification" label="Classification" timecode="01" title="Where does one class end and the other begin" intro="Pick a model and a dataset. Logistic regression draws lines, k-NN votes, the neural net bends.">
         <div className="rounded-xl border border-line bg-page p-5 md:p-8">
-          <ClassifierPlayground />
+          <LazyClassifier />
         </div>
       </Section>
 
       <Section id="regression" label="Regression" timecode="02" title="Underfit, fit, overfit" intro="A polynomial is fitted to the dark points by least squares. Raise the degree and watch the test error tell you when to stop." className="border-t border-line">
         <div className="rounded-xl border border-line bg-page p-5 md:p-8">
-          <RegressionPlayground />
+          <LazyRegression />
         </div>
       </Section>
 
       <Section id="clustering" label="Clustering" timecode="03" title="k-means, one step at a time" intro="No labels this time. Each step reassigns points and moves the centroids until nothing changes." className="border-t border-line">
         <div className="rounded-xl border border-line bg-page p-5 md:p-8">
-          <KMeansPlayground />
+          <LazyKMeans />
         </div>
       </Section>
 
@@ -54,7 +51,7 @@ export default function Lab() {
         className="border-t border-line bg-wash"
       >
         <div className="rounded-xl border border-line bg-page p-5 md:p-8">
-          <PhishingLab />
+          <LazyPhishing />
         </div>
       </Section>
     </>

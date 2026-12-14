@@ -34,7 +34,8 @@ const TURN = {
 /** Whether the gate has been passed in this page load. Resets on reload; survives in-app navigation. */
 let passed = false;
 const noop = () => () => {};
-const skipGate = () => passed || window.location.hash.length > 1;
+// data-entered is set by the inline script for a /#section link and by finish() after the slide, so the gate stays closed on later visits to "/"
+const skipGate = () => passed || window.location.hash.length > 1 || document.documentElement.hasAttribute("data-entered");
 
 /**
  * Caps the pixel ratio the opening's canvases are made at. The kit draws the page into pictures and

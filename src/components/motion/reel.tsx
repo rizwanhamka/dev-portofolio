@@ -73,7 +73,7 @@ export function Reel({ pieces }: { pieces: MotionPiece[] }) {
       </div>
 
       <div className="tilt-in lg:col-span-8">
-        <div className="relative aspect-video overflow-hidden rounded-lg bg-[#0f0f10] shadow-frame">
+        <div className="relative aspect-video overflow-hidden rounded-lg skel-dark shadow-frame">
           {playing ? (
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${p.youtube ?? ""}?autoplay=1&rel=0&modestbranding=1`}
@@ -113,7 +113,7 @@ export function Reel({ pieces }: { pieces: MotionPiece[] }) {
           {pieces.map((m, k) => (
             <li key={m.slug}>
               <button onClick={() => go(k)} aria-label={`Show ${m.title}`} aria-current={k === i} className="group block w-full text-left">
-                <span className={cn("relative block aspect-video overflow-hidden rounded-[6px] bg-raised transition-opacity duration-200", k === i ? "opacity-100" : "opacity-55 group-hover:opacity-100")}>
+                <span className={cn("relative block aspect-video overflow-hidden rounded-[6px] skel transition-opacity duration-200", k === i ? "opacity-100" : "opacity-55 group-hover:opacity-100")}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={m.thumb} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 </span>
