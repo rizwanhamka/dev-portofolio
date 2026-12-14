@@ -2,6 +2,7 @@ import { ArrowRight, Download } from "lucide-react";
 import { Container, Section } from "@/components/ui/layout";
 import { TechTag } from "@/components/ui/tech";
 import { ClientMarquee } from "@/components/home/clients";
+import { CommentWall } from "@/components/home/comment-wall";
 import { Body, Caption, Meta } from "@/components/ui/type";
 import { ButtonLink } from "@/components/ui/button";
 import { Stat, TextLink } from "@/components/ui/bits";
@@ -91,6 +92,7 @@ export default function Home() {
           ))}
         </div>
         <ClientMarquee />
+        <CommentWall className="mt-16 md:mt-20" />
       </Container>
 
       {/* Work ------------------------------------------------------------------------------ */}

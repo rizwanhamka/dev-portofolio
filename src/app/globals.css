@@ -223,6 +223,22 @@ html:not([data-entered]) body:has([data-intro]) :not([data-intro], [data-intro] 
 .marquee-track {
   animation: marquee 48s linear infinite;
 }
+/* Comment wall: the client marquee's loop, only slower (the rows are long) and in two directions. Touch scrolls it by hand. */
+.wall .marquee-track { animation-duration: 340s; }
+.wall .marquee-rev .marquee-track { animation-direction: reverse; animation-duration: 400s; }
+/* Faded like the client logos; the one you point at comes up to full. The rows keep running, and there is no edge gradient. */
+.wall .marquee { mask-image: none; }
+.wall .card { opacity: 0.72; transition: opacity 200ms var(--ease-out, ease-out); }
+@media (hover: hover) {
+  .wall .card:hover { opacity: 1; }
+}
+html[data-motion="calm"] .wall .marquee-track { animation-play-state: paused; }
+@media (hover: none) {
+  .wall .marquee { overflow-x: auto; scrollbar-width: none; mask-image: none; }
+  .wall .marquee::-webkit-scrollbar { display: none; }
+  .wall .marquee-track { animation: none; }
+  .wall .marquee-track > [aria-hidden="true"] { display: none; }
+}
 @keyframes marquee {
   to {
     transform: translateX(-50%);

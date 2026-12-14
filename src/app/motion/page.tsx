@@ -7,6 +7,7 @@ import { MotionSwitch } from "@/components/motion/motion-switch";
 import { Reel } from "@/components/motion/reel";
 import { MotionGrid } from "@/components/motion/grid";
 import { ClientMarquee } from "@/components/home/clients";
+import { CommentWall } from "@/components/home/comment-wall";
 import { motionPieces } from "@/lib/content/motion";
 import { profile } from "@/lib/content/profile";
 
@@ -99,6 +100,7 @@ export default function Motion() {
         </div>
 
         <ClientMarquee />
+        <CommentWall className="mt-16 md:mt-20" />
 
         <div className="mt-24 mb-8 flex flex-col items-start justify-between gap-6 border-t border-line pt-10 md:mt-32 md:flex-row md:items-end">
           <div>
