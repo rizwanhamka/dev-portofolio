@@ -122,64 +122,72 @@ export function YayasanScreen() {
 
 /* Chiffon Wonosari Krumpul ---------------------------------------------------------- */
 export function ChiffonScreen() {
-  const bars = [62, 48, 71, 55, 80, 92, 68, 74, 88, 60, 77, 95, 83, 70];
+  // Layout of fe-tokoroti's branch dashboard: Materialize sidebar, orange hero card, stat cards
+  const menu = ["Dashboard", "Produk Cabang", "Histori Transaksi", "Export Laba Rugi"];
   return (
-    <div className="grid h-full w-full grid-cols-[220px_1fr] bg-[#faf8f5] font-sans text-[#1f1b16]">
-      <div className="border-r border-black/[0.06] bg-white p-5">
-        <div className="text-[15px] font-semibold">Chiffon Krumpul</div>
-        <div className="mt-8 flex flex-col gap-1 text-[14px]">
-          {["Ringkasan", "Penjualan", "Stok bahan", "Produksi", "Cabang", "Laporan"].map((l, i) => (
-            <span key={l} className={`rounded-lg px-3 py-2 ${i === 0 ? "bg-[#f3efe8] font-medium" : "text-black/55"}`}>
+    <div className="grid h-full w-full grid-cols-[240px_1fr] bg-[#f7f7f9] font-sans text-[#433c50]">
+      <div className="bg-white p-5 shadow-[0_0_20px_rgba(0,0,0,0.05)]">
+        <div className="flex items-center gap-3 px-2">
+          <div className="size-8 rounded-lg" style={{ background: "linear-gradient(135deg,#ff9800,#ff6f00)" }} />
+          <div className="text-[18px] font-semibold">Toko Roti</div>
+        </div>
+        <div className="mt-8 flex flex-col gap-1 text-[15px]">
+          {menu.map((l, i) => (
+            <span key={l} className={`rounded-lg px-4 py-2.5 ${i === 0 ? "text-white" : "text-[#433c50]/70"}`} style={i === 0 ? { background: "linear-gradient(72deg,#ff6f00,#ffa726)" } : undefined}>
               {l}
             </span>
           ))}
         </div>
       </div>
       <div className="p-8">
-        <div className="flex items-baseline justify-between">
-          <div className="text-[26px] font-semibold">Desember 2026</div>
-          <div className="text-[13px] text-black/50">3 cabang · data contoh</div>
-        </div>
-        <div className="mt-6 grid grid-cols-3 gap-4">
-          {[
-            ["Pendapatan", "Rp 48,2 jt", "+12% vs November"],
-            ["Loyang terjual", "1.286", "+84 vs November"],
-            ["Stok menipis", "3 bahan", "Tepung, telur, pandan"],
-          ].map(([l, v, d]) => (
-            <div key={l} className="rounded-xl bg-white p-5 ring-1 ring-black/[0.06]">
-              <div className="text-[13px] text-black/50">{l}</div>
-              <div className="mt-2 text-[28px] font-semibold tabular-nums">{v}</div>
-              <div className="mt-1 text-[12px] text-black/50">{d}</div>
-            </div>
-          ))}
-        </div>
-        <div className="mt-4 grid grid-cols-[1fr_300px] gap-4">
-          <div className="rounded-xl bg-white p-5 ring-1 ring-black/[0.06]">
-            <div className="text-[14px] font-medium">Pendapatan harian</div>
-            <div className="mt-6 flex h-[260px] items-end gap-3">
-              {bars.map((b, i) => (
-                <div key={i} className="flex-1 rounded-t-md" style={{ height: `${b}%`, background: i === bars.length - 3 ? "#b45309" : "#e8dfd2" }} />
-              ))}
-            </div>
-          </div>
-          <div className="rounded-xl bg-white p-5 ring-1 ring-black/[0.06]">
-            <div className="text-[14px] font-medium">Per cabang</div>
+        <div className="relative overflow-hidden rounded-[24px] p-8 text-white" style={{ background: "linear-gradient(135deg,#ff9800,#ff6f00)" }}>
+          <div className="absolute -top-10 -right-10 size-44 rounded-full bg-white/10" />
+          <span className="rounded-full bg-white/15 px-3 py-1 text-[12px]">Branch Management System</span>
+          <div className="mt-4 text-[30px] font-bold">Welcome Back 👋</div>
+          <div className="mt-1 text-[15px] opacity-75">Monitor branch performance, sales, and expenses in real time.</div>
+          <div className="absolute top-10 right-10 flex gap-10 text-center">
             {[
-              ["Wonosari", 46],
-              ["Krumpul", 33],
-              ["Playen", 21],
-            ].map(([n, p]) => (
-              <div key={n} className="mt-5">
-                <div className="flex justify-between text-[13px]">
-                  <span>{n}</span>
-                  <span className="tabular-nums text-black/50">{p}%</span>
-                </div>
-                <div className="mt-2 h-2 rounded-full bg-[#f3efe8]">
-                  <div className="h-2 rounded-full bg-[#1f1b16]" style={{ width: `${p}%` }} />
-                </div>
+              ["14", "Products"],
+              ["382", "Sold"],
+              ["Rp 2,4 jt", "Expenses"],
+            ].map(([v, l]) => (
+              <div key={l}>
+                <div className="text-[26px] font-bold">{v}</div>
+                <div className="text-[12px] opacity-75">{l}</div>
               </div>
             ))}
           </div>
+        </div>
+        <div className="mt-6 grid grid-cols-3 gap-5">
+          {[
+            ["Branch Products", "14", "#ff9800,#ff6f00"],
+            ["Product History", "382", "#4caf50,#2e7d32"],
+            ["Expense History", "96", "#2196f3,#1565c0"],
+          ].map(([l, v, g]) => (
+            <div key={l} className="flex items-center justify-between rounded-[20px] bg-white p-6">
+              <div>
+                <div className="text-[13px] text-[#6c757d]">{l}</div>
+                <div className="mt-2 text-[30px] font-bold">{v}</div>
+              </div>
+              <div className="size-[58px] rounded-2xl" style={{ background: `linear-gradient(135deg,${g})` }} />
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 rounded-[18px] bg-white p-6">
+          <div className="text-[16px] font-semibold">Histori produk terbaru</div>
+          {[
+            ["Chiffon Cokelat", "Pesanan", "Pagi", "12", "Rp 777.600"],
+            ["Chiffon Pandan", "Retail", "Pagi", "9", "Rp 585.000"],
+            ["Roti Sobek", "Retail", "Siang", "18", "Rp 504.000"],
+          ].map((r) => (
+            <div key={r[0]} className="mt-3 grid grid-cols-[1.6fr_1fr_1fr_0.6fr_1fr] border-t border-black/5 pt-3 text-[14px]">
+              {r.map((c, i) => (
+                <span key={i} className={i === 4 ? "text-right font-medium" : ""}>
+                  {c}
+                </span>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     </div>

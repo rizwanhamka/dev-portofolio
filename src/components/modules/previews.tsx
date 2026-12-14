@@ -299,7 +299,7 @@ export function Architecture() {
     return { x: n.x + 80, y: n.y + 30 };
   };
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <div className="grid-paper overflow-hidden rounded-md bg-wash ring-1 ring-line">
         <ScaledScreen width={W} height={H} interactive>
           <svg className="absolute inset-0" width={W} height={H} aria-hidden>

@@ -182,7 +182,7 @@ export function MotionItEditor() {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div ref={stageRef} className="overflow-hidden rounded-md ring-1 ring-line">
           <div className="grid-paper relative bg-wash">
             <svg viewBox="-200 -190 400 320" className="mx-auto block h-[300px] w-full" role="img" aria-label={patch ? `Character playing ${patch.name}` : "Character at rest"}>

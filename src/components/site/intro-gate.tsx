@@ -37,7 +37,7 @@ const skipGate = () => passed || window.location.hash.length > 1;
 
 /** Everything a visitor will open next: fetched while they read the opening line. */
 function preloadTasks(prefetch: (href: string) => void): Promise<unknown>[] {
-  const routes = ["/lab", "/motion", "/system", ...projects.map((p) => `/work/${p.slug}`)];
+  const routes = ["/lab", "/motion", "/system", "/resume", ...projects.map((p) => `/work/${p.slug}`)];
   routes.forEach((r) => prefetch(r));
   return [
     document.fonts?.ready ?? Promise.resolve(),
@@ -45,7 +45,9 @@ function preloadTasks(prefetch: (href: string) => void): Promise<unknown>[] {
     import("@/components/modules/api"),
     import("@/components/modules/flow"),
     import("@/components/modules/pipeline"),
-    import("@/components/modules/bakery"),
+    import("@/components/modules/chiffon"),
+    import("@/components/modules/lsp"),
+    import("@/components/modules/real"),
     import("@/components/modules/motionit"),
     import("@/components/modules/cvaudit"),
     import("@/components/modules/previews"),

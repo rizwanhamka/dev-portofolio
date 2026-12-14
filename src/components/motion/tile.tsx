@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import { Play } from "lucide-react";
 import type { MotionPiece } from "@/lib/content/motion";
 import { cn } from "@/lib/cn";
@@ -11,10 +11,23 @@ import { cn } from "@/lib/cn";
  */
 export function MotionTile({ piece, className, compact }: { piece: MotionPiece; className?: string; compact?: boolean }) {
   const [playing, setPlaying] = useState(false);
+  const frame = useRef<HTMLDivElement>(null);
+
+  // A small 3D lean toward the pointer (mouse only); CSS turns it off for Motion off and reduced motion
+  const lean = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || !frame.current) return;
+    const b = frame.current.getBoundingClientRect();
+    frame.current.style.setProperty("--mx", (((e.clientX - b.left) / b.width) * 2 - 1).toFixed(3));
+    frame.current.style.setProperty("--my", (((e.clientY - b.top) / b.height) * 2 - 1).toFixed(3));
+  };
+  const rest = () => {
+    frame.current?.style.setProperty("--mx", "0");
+    frame.current?.style.setProperty("--my", "0");
+  };
 
   return (
     <figure className={cn("group", className)}>
-      <div className="relative aspect-video overflow-hidden rounded-lg bg-[#0f0f10]">
+      <div ref={frame} onPointerMove={lean} onPointerLeave={rest} className="tile-lean reveal-media relative aspect-video overflow-hidden rounded-lg bg-[#0f0f10]">
         {playing ? (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${piece.youtube}?autoplay=1&rel=0&modestbranding=1`}
@@ -26,7 +39,7 @@ export function MotionTile({ piece, className, compact }: { piece: MotionPiece; 
         ) : (
           <button onClick={() => setPlaying(true)} className="absolute inset-0 block h-full w-full" aria-label={`Play ${piece.title}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={piece.thumb} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-[420ms] ease-out group-hover:scale-[1.02]" />
+            <img src={piece.thumb} alt="" loading="lazy" decoding="async" className="tile-img h-full w-full object-cover" />
             <span className="absolute inset-0 grid place-items-center">
               <span className="grid size-12 place-items-center rounded-full bg-white/90 text-ink shadow-float transition-transform duration-150 ease-out group-hover:scale-105">
                 <Play size={18} strokeWidth={1.5} className="translate-x-px" />

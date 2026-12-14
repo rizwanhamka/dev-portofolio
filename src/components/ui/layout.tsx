@@ -3,8 +3,12 @@ import { cn } from "@/lib/cn";
 import { H2, Lead, Meta } from "./type";
 
 /** Page width: 1200 content, 24 / 32 page edges. */
-export function Container({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn("mx-auto w-full max-w-[1248px] px-6 md:px-8", className)}>{children}</div>;
+export function Container({ className, children, id }: { className?: string; children: ReactNode; id?: string }) {
+  return (
+    <div id={id} className={cn("mx-auto w-full max-w-[1248px] px-6 md:px-8", className)}>
+      {children}
+    </div>
+  );
 }
 
 /**

@@ -13,7 +13,7 @@ export const SCREENS: Record<string, { url: string; render: () => ReactNode }> =
   "bem-km-sv-ugm": { url: "bemkmsvugm.com", render: () => <BemScreen /> },
   "perantara-fest": { url: "perantarafest.com", render: () => <PerantaraScreen /> },
   "library-platform": { url: "grafana.local/d/library", render: () => <LibraryScreen /> },
-  "chiffon-wonosari": { url: "chiffon.local/dashboard", render: () => <ChiffonScreen /> },
+  "chiffon-wonosari": { url: "tokoroti/branch", render: () => <ChiffonScreen /> },
   "silaboe-ugm": { url: "silaboe.dtedi.sv.ugm.ac.id", render: () => <SilaboeScreen /> },
   "satu-sehat": { url: "localhost:5000/apidocs", render: () => <SatuSehatScreen /> },
   "yayasan-matholiul-huda": { url: "matholiulhuda.sch.id", render: () => <YayasanScreen /> },

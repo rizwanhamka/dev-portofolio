@@ -1,44 +1,71 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Json } from "@/components/ui/json";
+import { NOT_MEASURED, describe, predict, type PhishResponse } from "@/lib/ml/phishing-api";
 import { GlassActionButton } from "@/components/liquid-glass";
 import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
 import { CALIBRATION, EXAMPLES, IMPORTANCE, MODELS, confusionAt, extractFeatures, rocCurve, score, type UrlFeature } from "@/lib/ml/phishing";
 import { cn } from "@/lib/cn";
 import { Metric } from "./classifier";
 
-/* Lab: check a link ------------------------------------------------------------------- */
+/* Lab: check a link against the live API ---------------------------------------------- */
 
-const STEPS = ["Reading the URL structure", "Checking HTTPS", "Looking up the domain", "Scoring the phishing probability"];
+const STEPS = ["Sending the link to the API on Hugging Face", "Checking HTTPS and DNS", "Looking up the domain's WHOIS record", "Scoring with the gradient-boosted model"];
 
-const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+type Row = { key: string; label: string; why: string; v: -1 | 0 | 1 };
+type Result = { source: "live" | "estimate"; host: string; p: number; ms: number; rows: Row[]; hidden: number; raw?: PhishResponse };
 
 export function PhishingLab() {
   const [url, setUrl] = useState(EXAMPLES[1]);
-  const [step, setStep] = useState(STEPS.length);
-  const [result, setResult] = useState<{ host: string; p: number; features: UrlFeature[] } | null>(() => {
-    const parsed = extractFeatures(EXAMPLES[1])!;
-    return { host: parsed.host, p: score(parsed.features), features: parsed.features };
-  });
+  const [step, setStep] = useState(-1);
+  const [slow, setSlow] = useState(false);
+  const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
+  const [all, setAll] = useState(false);
+  const [raw, setRaw] = useState(false);
 
   async function check() {
     setError("");
     setResult(null);
+    setAll(false);
+    setRaw(false);
     const parsed = extractFeatures(url);
     if (!parsed) {
       setError("That does not look like a link. Try something like example.com/login");
       throw new Error("invalid");
     }
-    // The deployed API spends this time on SSL, DNS and WHOIS lookups.
-    for (let i = 0; i < STEPS.length; i++) {
-      setStep(i);
-      await nextFrame();
-      await wait(220);
+    let done = false;
+    const slowTimer = setTimeout(() => setSlow(true), 4000);
+    const anim = (async () => {
+      for (let i = 0; i < STEPS.length - 1 && !done; i++) {
+        setStep(i);
+        await wait(320);
+      }
+      if (!done) setStep(STEPS.length - 1);
+    })();
+    try {
+      const { data, ms } = await predict(url.trim());
+      const rows: Row[] = Object.entries(data.features)
+        .filter(([k]) => !NOT_MEASURED.has(k))
+        .map(([k, v]) => ({ key: k, v, ...describe(k, v) }))
+        .sort((x, y) => x.v - y.v);
+      setResult({ source: "live", host: parsed.host, p: data.confidence / 100, ms, rows, hidden: NOT_MEASURED.size, raw: data });
+    } catch {
+      // Space asleep, offline or blocked: show the in-browser estimate and say so
+      const rows = [...parsed.features]
+        .sort((x, y) => contribution(y) - contribution(x))
+        .map((f) => ({ key: f.key, label: f.label, why: f.why, v: f.value }));
+      setResult({ source: "estimate", host: parsed.host, p: score(parsed.features), ms: 0, rows, hidden: 0 });
+    } finally {
+      done = true;
+      clearTimeout(slowTimer);
+      setSlow(false);
+      await anim;
+      setStep(STEPS.length);
     }
-    setStep(STEPS.length);
-    setResult({ host: parsed.host, p: score(parsed.features), features: parsed.features });
   }
 
   const verdict = result
@@ -48,10 +75,11 @@ export function PhishingLab() {
         ? { t: "Medium risk", c: "text-caution", puffi: "bingung" }
         : { t: "Low risk", c: "text-positive", puffi: "senang" }
     : null;
-  const sorted = result ? [...result.features].sort((a, b) => contribution(b) - contribution(a)) : [];
+  const flagged = result?.rows.filter((r) => r.v !== 1) ?? [];
+  const shown = result ? (all ? result.rows : flagged.length ? flagged : result.rows.slice(0, 5)) : [];
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-5">
         <label className="flex flex-col gap-2">
           <span className="text-caption text-ink-2">Link to check</span>
@@ -62,6 +90,7 @@ export function PhishingLab() {
               if (e.key === "Enter") document.getElementById("phish-run")?.click();
             }}
             spellCheck={false}
+            inputMode="url"
             className="h-12 w-full rounded-sm bg-raised px-4 font-mono text-[14px] text-ink ring-1 ring-line transition-[box-shadow] duration-150 outline-none focus:ring-2 focus:ring-accent"
           />
         </label>
@@ -79,7 +108,7 @@ export function PhishingLab() {
             </button>
           ))}
         </div>
-        <div>
+        <div className="flex flex-wrap items-center gap-4">
           <GlassActionButton
             id="phish-run"
             material="tinted"
@@ -93,9 +122,13 @@ export function PhishingLab() {
           >
             Check link
           </GlassActionButton>
+          <span className="flex items-center gap-2 text-meta text-ink-3">
+            <span className="size-1.5 rounded-full bg-positive" />
+            Calls the deployed model
+          </span>
         </div>
         {error && <p className="text-caption text-negative">{error}</p>}
-        <ol className="flex flex-col gap-2 border-t border-line pt-5">
+        <ol className="flex flex-col gap-2 border-t border-line pt-5" aria-live="polite">
           {STEPS.map((s, i) => (
             <li key={s} className={cn("flex items-center gap-3 text-caption transition-colors duration-200", step >= i ? "text-ink" : "text-ink-3")}>
               <span
@@ -110,14 +143,15 @@ export function PhishingLab() {
             </li>
           ))}
         </ol>
+        {slow && <p className="text-meta text-ink-3">The Space was asleep. Waking it takes up to half a minute the first time</p>}
       </div>
 
-      <div className="flex min-h-[360px] flex-col rounded-md bg-wash p-6 ring-1 ring-line">
+      <div className="flex min-h-[360px] flex-col rounded-md bg-wash p-6 ring-1 ring-line" aria-live="polite">
         {!result ? (
           <div className="m-auto flex max-w-64 flex-col items-center gap-3 text-center text-caption text-ink-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/puffi/puffi-selidik.svg" alt="" className="h-24 w-auto" />
-            The verdict, the probability and every feature behind it appear here
+            Pick an example or paste any link, then press Check link. The real API answers here
           </div>
         ) : (
           <>
@@ -125,19 +159,48 @@ export function PhishingLab() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/puffi/puffi-${verdict!.puffi}.svg`} alt="Puffi, the app's mascot" className="hidden h-20 w-auto sm:block" />
               <Gauge p={result.p} />
-              <div>
+              <div className="min-w-0">
                 <div className={cn("text-title font-medium", verdict!.c)}>{verdict!.t}</div>
-                <div className="mt-1 font-mono text-meta text-ink-3">{result.host}</div>
+                <div className="mt-1 truncate font-mono text-meta text-ink-3">{result.host}</div>
+                <div className="mt-2 font-mono text-[11px] text-ink-3">
+                  {result.source === "live" ? `Live API · ${result.ms} ms` : "API unreachable · in-browser estimate"}
+                </div>
               </div>
             </div>
-            <div className="mt-6 flex flex-col">
-              {sorted.map((f) => (
-                <div key={f.key} className="flex h-10 items-center gap-3 border-t border-line text-caption">
-                  <span className="flex-1 text-ink">{f.label}</span>
-                  <span className="hidden max-w-[45%] truncate text-ink-3 sm:block">{f.why}</span>
-                  <FeatureChip v={f.value} />
-                </div>
-              ))}
+            {result.raw && (
+              <div className="mt-5 grid grid-cols-3 gap-2 text-center font-mono text-[11px]">
+                <span className="rounded-xs bg-negative-soft py-1.5 text-negative">{result.raw.feature_count.suspicious} phishing</span>
+                <span className="rounded-xs bg-caution-soft py-1.5 text-caution">{result.raw.feature_count.warning - result.hidden} suspicious</span>
+                <span className="rounded-xs bg-raised py-1.5 text-ink-2">{result.raw.feature_count.safe} legitimate</span>
+              </div>
+            )}
+            {raw && result.raw ? (
+              <div className="mt-5 max-h-[340px] overflow-auto rounded-sm bg-page p-3 ring-1 ring-line">
+                <Json value={result.raw} />
+              </div>
+            ) : (
+              <div className="mt-5 flex flex-col">
+                {shown.map((f) => (
+                  <div key={f.key} className="flex min-h-10 items-center gap-3 border-t border-line py-1.5 text-caption">
+                    <span className="flex-1 text-ink">{f.label}</span>
+                    <span className="hidden max-w-[45%] text-right text-ink-3 sm:block">{f.why}</span>
+                    <FeatureChip v={f.v} />
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-4 text-meta">
+              {!raw && result.rows.length > shown.length && (
+                <button onClick={() => setAll(true)} className="text-accent-ink hover:underline">
+                  Show all {result.rows.length} measured features
+                </button>
+              )}
+              {result.raw && (
+                <button onClick={() => setRaw((r) => !r)} className="text-accent-ink hover:underline">
+                  {raw ? "Show features" : "Show raw JSON"}
+                </button>
+              )}
+              {result.hidden > 0 && <span className="text-ink-3">{result.hidden} page-content features are not measured by the API</span>}
             </div>
           </>
         )}
@@ -183,7 +246,7 @@ export function ModelEval() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div>
           <svg viewBox={`0 0 ${S} ${S + 16}`} className="w-full max-w-[440px]" role="img" aria-label="ROC curve, area 0.9975">
             {[0, 0.25, 0.5, 0.75, 1].map((v) => (
@@ -235,7 +298,7 @@ export function ModelEval() {
         </div>
       </div>
 
-      <div className="grid gap-8 border-t border-line pt-8 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-8 border-t border-line pt-8 lg:grid-cols-[280px_minmax(0,1fr)]">
         <div>
           <div className="mb-3 text-caption text-ink-2">Reliability · Brier 0.0175 · bubble size is URLs per bin</div>
           <svg viewBox="0 0 200 200" className="w-full max-w-[280px]" role="img" aria-label="Reliability diagram close to the diagonal">
@@ -306,7 +369,7 @@ export function DataExplorer() {
   const f = IMPORTANCE.find((i) => i.key === sel)!;
   const max = IMPORTANCE[0].imp;
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div>
         <div className="mb-3 text-caption text-ink-2">Permutation importance</div>
         <div role="listbox" aria-label="Features" className="flex flex-col">

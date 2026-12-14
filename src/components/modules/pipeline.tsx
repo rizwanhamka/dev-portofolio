@@ -69,7 +69,7 @@ export function PipelineRun() {
         <span className="font-mono text-meta text-ink-3">.github/workflows/ci.yml · {elapsed ? `${(elapsed * 12).toFixed(0)}s simulated` : "main"}</span>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
         <ol className="flex flex-col">
           {JOBS.map((j, i) => (
             <li key={j.key} className="flex h-10 items-center gap-3 border-t border-line text-caption first:border-t-0">
@@ -96,7 +96,7 @@ export function PipelineRun() {
         </div>
       </div>
 
-      <div className="grid gap-6 border-t border-line pt-8 lg:grid-cols-[minmax(0,1fr)_240px]">
+      <div className="grid grid-cols-1 gap-6 border-t border-line pt-8 lg:grid-cols-[minmax(0,1fr)_240px]">
         <div>
           <div className="mb-3 flex items-baseline justify-between text-caption">
             <span className="text-ink-2">p95 latency of GET /api/loans, last 24 minutes · Prometheus</span>

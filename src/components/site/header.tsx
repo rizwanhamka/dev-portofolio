@@ -4,21 +4,20 @@ import { Container } from "@/components/ui/layout";
 import { ButtonLink } from "@/components/ui/button";
 import { profile } from "@/lib/content/profile";
 import { Mark } from "./mark";
+import { HeaderNav, SearchButton } from "./header-nav";
 
-/** Quiet top bar: the name, availability, one button. Navigation lives in the dock. */
+/** Top bar: the name, the site's sections, search and the CV. The dock repeats the sections at the bottom of the screen. */
 export function Header() {
   return (
-    <header className="relative z-40">
+    <header className="relative z-40 print:hidden">
       <Container className="flex h-16 items-center justify-between gap-6 md:h-20">
-        <Link href="/" className="flex items-center gap-3 text-[17px] font-medium tracking-[-0.01em] text-ink">
+        <Link href="/" className="flex shrink-0 items-center gap-3 text-[17px] font-medium tracking-[-0.01em] text-ink">
           <Mark />
-          {profile.short}
+          <span className="max-[380px]:sr-only">{profile.short}</span>
         </Link>
-        <div className="flex items-center gap-6">
-          <span className="hidden items-center gap-2 text-caption text-ink-2 md:inline-flex">
-            <span aria-hidden className="size-2 rounded-full bg-positive" />
-            Available from January 2027
-          </span>
+        <HeaderNav />
+        <div className="flex items-center gap-2">
+          <SearchButton />
           <ButtonLink href={profile.cv} download variant="secondary" size="md" icon={<Download size={16} strokeWidth={1.5} />}>
             CV
           </ButtonLink>

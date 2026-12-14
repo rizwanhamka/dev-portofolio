@@ -1,54 +1,112 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { Container } from "@/components/ui/layout";
 import { Meta } from "@/components/ui/type";
-import { TextLink } from "@/components/ui/bits";
-import { MotionTile } from "@/components/motion/tile";
-import { motionClients, motionPieces } from "@/lib/content/motion";
+import { ButtonLink } from "@/components/ui/button";
+import { KineticHero } from "@/components/motion/kinetic-hero";
+import { MotionSwitch } from "@/components/motion/motion-switch";
+import { Reel } from "@/components/motion/reel";
+import { MotionGrid } from "@/components/motion/grid";
+import { ClientMarquee } from "@/components/home/clients";
+import { motionPieces } from "@/lib/content/motion";
+import { profile } from "@/lib/content/profile";
 
 export const metadata: Metadata = {
   title: "Motion",
   description: "Motion graphics, VFX, video and 3D for PIONIR Gadjah Mada, BEI, KPEI, KSEI, Sribu x Daya and OJK since 2020.",
 };
 
-// A rhythm of widths so the grid never reads as a template
-const SPANS = ["lg:col-span-8", "lg:col-span-4", "lg:col-span-4", "lg:col-span-4", "lg:col-span-4", "lg:col-span-6", "lg:col-span-6"];
+const REEL = ["pionir-dday-2026", "bei-kpei-ksei", "pionir-aftermovie-2025", "unreal-ocean", "sribu-daya", "ojk"];
+const reel = REEL.map((s) => motionPieces.find((m) => m.slug === s)).filter((m) => m !== undefined);
+
+/** Text whose letters roll up on hover; the copy underneath is hidden from screen readers. */
+function Roll({ text }: { text: string }) {
+  return (
+    <span className="roll" aria-label={text}>
+      {text.split("").map((c, i) => (
+        <span key={i} aria-hidden style={{ ["--i" as string]: i }}>
+          <span>{c}</span>
+          <span>{c}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+const TOOLS = ["After Effects", "Premiere Pro", "Blender", "Unreal Engine", "Illustrator", "Photoshop"];
 
 export default function Motion() {
   return (
     <>
-      <Container className="pt-10 md:pt-16">
-        <div className="animate-rise grid gap-8 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-8">
-            <Image src="/brand/zwnzs.png" alt="zwnzs, Rizwan's motion mark" width={480} height={185} className="h-12 w-auto" priority />
-            <h1 className="mt-6 text-[2.5rem] leading-[2.75rem] font-[450] tracking-[-0.025em] text-ink md:text-[4rem] md:leading-[4.25rem] md:tracking-[-0.03em]">Motion, VFX and 3D</h1>
-            <p className="mt-5 max-w-[40rem] text-lead text-ink-2">
-              500+ deliveries since 2020, from capital market explainers to the bumpers that open UGM&apos;s biggest student event. I script After Effects to
-              automate the repetitive steps, which is how the engineering started.
-            </p>
-          </div>
-          <div className="flex flex-col gap-2 md:col-span-4 md:items-end">
-            <TextLink href="https://rizwanworks.site">rizwanworks.site</TextLink>
+      {/* The opening: kinetic type */}
+      <Container className="pt-6 md:pt-10">
+        <h1 className="sr-only">Motion graphics, VFX and 3D</h1>
+        <KineticHero />
+        <div className="mt-6 flex flex-col gap-6 border-t border-line pt-5 md:flex-row md:items-center md:justify-between">
+          <span className="text-caption text-accent">✦ Open for motion commissions</span>
+          <div className="flex flex-col items-start gap-3 md:items-end">
+            <div className="flex items-center gap-6">
+              <a href="#reel" className="text-body text-ink">
+                <Roll text="See the reel [→]" />
+              </a>
+              <a href="https://rizwanworks.site" className="text-body text-ink-2 hover:text-ink">
+                <Roll text="rizwanworks.site ↗" />
+              </a>
+            </div>
           </div>
         </div>
-        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-2 border-y border-line py-5">
-          <Meta>Clients</Meta>
-          {motionClients.map((c) => (
-            <span key={c} className="text-caption text-ink-2">
-              {c}
-            </span>
-          ))}
+        <div className="mt-4 flex justify-end">
+          <MotionSwitch />
         </div>
       </Container>
 
-      <Container className="py-12 md:py-16">
-        <ul className="grid grid-cols-1 gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-12">
-          {motionPieces.map((m, i) => (
-            <li key={m.slug} className={SPANS[i % SPANS.length]}>
-              <MotionTile piece={m} />
-            </li>
+      {/* A band of tools that slides with the scroll */}
+      <div aria-hidden className="scrub-band my-20 overflow-hidden select-none md:my-28">
+        <div className="scrub-track flex w-max gap-10 text-[3.5rem] leading-none font-[450] tracking-[-0.04em] whitespace-nowrap text-ink md:text-[7.5rem]">
+          {[...TOOLS, ...TOOLS].map((t, i) => (
+            <span key={i} className={i % 2 ? "text-ink/15" : ""}>
+              {t}
+            </span>
           ))}
-        </ul>
+        </div>
+        <div className="scrub-track-r mt-3 flex w-max gap-10 font-mono text-meta tracking-[0.2em] whitespace-nowrap text-ink-3 uppercase md:text-caption">
+          {Array.from({ length: 24 }, (_, i) => (
+            <span key={i}>◆ 00:00:{String(i * 2).padStart(2, "0")}:00</span>
+          ))}
+        </div>
+      </div>
+
+      <Container id="reel" className="scroll-mt-24">
+        <div className="flex items-baseline gap-3">
+          <span className="text-accent">◆</span>
+          <Meta>01 · Selected reel</Meta>
+        </div>
+        <div className="mt-8">
+          <Reel pieces={reel} />
+        </div>
+      </Container>
+
+      <Container className="pt-24 md:pt-32">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <div className="flex items-baseline gap-3">
+              <span className="text-accent">◆</span>
+              <Meta>02 · Everything</Meta>
+            </div>
+            <h2 className="mt-4 text-h2 font-[450] tracking-[-0.02em] text-ink">{motionPieces.length} pieces, newest first</h2>
+          </div>
+        </div>
+        <div className="mt-8">
+          <MotionGrid pieces={motionPieces} />
+        </div>
+
+        <ClientMarquee />
+
+        <div className="mt-24 mb-8 flex flex-col items-start justify-between gap-6 border-t border-line pt-10 md:mt-32 md:flex-row md:items-end">
+          <div>
+            <Meta>Need a bumper, an explainer or an opening?</Meta>
+            <p className="mt-3 max-w-[34rem] text-title text-ink">Send a brief and a deadline. That is enough to start.</p>
+          </div>
+          <ButtonLink href={`mailto:${profile.email}?subject=Motion%20commission`}>Write to me</ButtonLink>
+        </div>
       </Container>
     </>
   );

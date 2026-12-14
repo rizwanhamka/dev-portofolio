@@ -81,7 +81,7 @@ export function BemRoles() {
   const stoppedAt = checks.findIndex((c) => !c.pass);
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
           <span className="text-caption text-ink-2">Signed in as</span>
@@ -190,7 +190,7 @@ export function PerantaraRealms() {
   const [k, setK] = useState("aether");
   const r = REALMS.find((x) => x.key === k)!;
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <div className="flex flex-col gap-5">
         <div className="self-start">
           <GlassTabs aria-label="Realm" value={k} onValueChange={(v) => v && setK(v)} options={REALMS.map((x) => ({ value: x.key, label: x.realm }))} />
@@ -519,7 +519,7 @@ export function ArchitectureGraph({ config }: { config: GraphConfig }) {
     return { x: n.x + 80, y: n.y + 30 };
   };
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
       <div className="grid-paper overflow-hidden rounded-md bg-wash ring-1 ring-line">
         <ScaledScreen width={config.width} height={config.height} interactive>
           <svg className="absolute inset-0" width={config.width} height={config.height} aria-hidden>
@@ -749,7 +749,7 @@ export function SignForgeDemo() {
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[320px_minmax(0,1fr)]">
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
           <span className="text-caption text-ink-2">1. Draw a signature</span>

@@ -38,6 +38,11 @@ Glass controls are [Liquid Glass UI](https://liquidglass.onemorethink.dev) by Bi
 | `ui/frame.tsx` | `ScaledScreen`, `BrowserFrame` | Show a 1280×800 screen at any width |
 | `ui/json.tsx` | `Json` | Highlighted JSON for API demos |
 | Liquid Glass | `GlassButton`, `GlassActionButton`, `GlassTabs`, `GlassButtonGroup`, `RangeSlider`, `Switch`, `Checkbox`, `GlassToaster` | Controls only. Panels stay plain |
+| `site/nav.ts` | `NAV` | The site's sections. The header (lg and up) and the dock read the same list |
+| `site/palette.tsx` | `Palette`, opened by `openPalette()`, ⌘K or `/` | Search projects, skills and pages; contact actions. Its code loads on first open |
+| `lib/role-filter.ts` | `showRole(role, navigate)` | Filter the work grid by role from anywhere; `?role=` keeps the view shareable |
+
+Pages a recruiter reaches for: `/resume` (prints to two A4 pages without the site chrome), the "In short" box and "Try it on this page" links at the top of each case study, and the "Hiring for" chips under the hero.
 
 ## Rules of thumb
 

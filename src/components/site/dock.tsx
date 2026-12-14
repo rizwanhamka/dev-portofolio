@@ -12,6 +12,7 @@ import {
 } from "@/components/liquid-glass";
 import { timecode } from "@/lib/timecode";
 import { cn } from "@/lib/cn";
+import { NAV } from "./nav";
 
 /*
  * The dock is the site's playhead. Scrolling scrubs a timeline: the timecode counts
@@ -22,12 +23,6 @@ import { cn } from "@/lib/cn";
 
 const PX_PER_FRAME = 8;
 
-const LINKS = [
-  { href: "/#work", label: "Work", match: (p: string) => p === "/" || p.startsWith("/work") },
-  { href: "/lab", label: "Lab", match: (p: string) => p.startsWith("/lab") },
-  { href: "/motion", label: "Motion", match: (p: string) => p.startsWith("/motion") },
-  { href: "/#about", label: "About", match: () => false },
-];
 
 export function Dock() {
   const pathname = usePathname();
@@ -70,7 +65,7 @@ export function Dock() {
   const inCase = pathname.startsWith("/work/");
 
   return (
-    <div data-dock="" className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 md:bottom-6">
+    <div data-dock="" className="pointer-events-none fixed print:hidden inset-x-0 bottom-4 z-50 flex justify-center px-4 md:bottom-6">
       <GlassButtonGroup aria-label="Site" material="clear" tint={0.82} size="md" className="pointer-events-auto font-medium text-ink">
         {inCase && (
           <>
@@ -99,11 +94,15 @@ export function Dock() {
           </span>
         </GlassButtonGroupText>
         <GlassButtonGroupSeparator className="max-sm:!hidden" />
-        {LINKS.map((l) => {
+        {NAV.map((l) => {
           const active = l.match(pathname);
           return (
             <GlassButtonGroupItem key={l.label} asChild>
-              <Link href={l.href} aria-current={active ? "page" : undefined} className={cn("text-caption", active ? "text-ink" : "text-ink-2")}>
+              <Link
+                href={l.href}
+                aria-current={active ? "page" : undefined}
+                className={cn("text-caption", active ? "text-ink" : "text-ink-2", l.href === "/resume" && "max-sm:!hidden")}
+              >
                 {l.label}
               </Link>
             </GlassButtonGroupItem>

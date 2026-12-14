@@ -184,3 +184,327 @@ body:has([data-intro]) [data-dock] {
   .tok-bool { color: #b4237e; }
   .tok-dim { color: var(--color-ink-3); }
 }
+
+/* Print: the résumé (and any page) without the site's chrome, on A4 */
+@page {
+  size: A4;
+  margin: 14mm 14mm 16mm;
+}
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+  .resume {
+    font-size: 9.5pt;
+  }
+  .resume .text-caption {
+    font-size: 9pt;
+    line-height: 1.35;
+  }
+  .resume a {
+    color: inherit;
+    text-decoration: none;
+  }
+  [data-intro],
+  [data-dock] {
+    display: none !important;
+  }
+}
+
+/* Client marquee: one slow loop, edges faded, still for reduced motion */
+.marquee {
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  animation: marquee 48s linear infinite;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
+  .marquee-track > [aria-hidden="true"] {
+    display: none;
+  }
+}
+
+/* ---------- /motion ----------
+ * The page sets html[data-motion] (full | calm) from its Motion switch.
+ * Scroll-linked pieces use CSS scroll timelines: no JS, and browsers without them just show the still layout.
+ */
+.stage {
+  /* Fallback before WebGL draws (or without it): the same dot grid, still */
+  background-image: radial-gradient(rgb(255 255 255 / 0.12) 1.2px, transparent 1.6px);
+  background-size: 14px 14px;
+}
+.tile-img {
+  transition: transform 600ms var(--ease-out);
+}
+.group:hover .tile-img {
+  transform: scale(1.03);
+}
+
+/* Reel: frames cross-fade; the one on screen drifts in slowly while the progress runs */
+.reel-frame {
+  transition: opacity 700ms var(--ease-out);
+}
+.reel-frame-on {
+  animation: reel-push linear both;
+}
+@keyframes reel-push {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+.reel-progress {
+  animation: reel-progress linear both;
+}
+@keyframes reel-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Tiles lean toward the pointer (vars set by the tile) */
+html[data-motion="full"] .tile-lean {
+  transform: perspective(1000px) rotateX(calc(var(--my, 0) * -3deg)) rotateY(calc(var(--mx, 0) * 4deg));
+  transition: transform 500ms var(--ease-out);
+}
+html[data-motion="full"] .tile-lean .tile-img {
+  translate: calc(var(--mx, 0) * -6px) calc(var(--my, 0) * -4px);
+  transition: transform 600ms var(--ease-out), translate 500ms var(--ease-out);
+}
+
+@supports (animation-timeline: view()) {
+  /* Tiles open like a wipe as they enter */
+  html[data-motion="full"] .reveal-media {
+    animation: wipe-open linear both;
+    animation-timeline: view();
+    animation-range: entry 5% entry 85%;
+  }
+  @keyframes wipe-open {
+    from { clip-path: inset(14% 8% 14% 8% round 20px); opacity: 0.3; }
+    to { clip-path: inset(0 0 0 0 round 10px); opacity: 1; }
+  }
+  /* Two drift speeds, so neighbouring tiles slide past each other a little */
+  @media (min-width: 640px) {
+    html[data-motion="full"] .drift-a,
+    html[data-motion="full"] .drift-b {
+      animation: drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    html[data-motion="full"] .drift-b {
+      --drift: 56px;
+    }
+  }
+  @keyframes drift {
+    from { translate: 0 var(--drift, 16px); }
+    to { translate: 0 calc(var(--drift, 16px) * -1); }
+  }
+  /* The reel tips up into place */
+  html[data-motion="full"] .tilt-in {
+    animation: tilt-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 45%;
+  }
+  @keyframes tilt-in {
+    from { transform: perspective(1400px) rotateX(16deg) scale(0.92); opacity: 0.35; }
+    to { transform: none; opacity: 1; }
+  }
+  /* Tool band: scrubbed by the scroll, the timecode row the other way */
+  html[data-motion="full"] .scrub-track,
+  html[data-motion="full"] .scrub-track-r {
+    animation: scrub linear both;
+    animation-timeline: view();
+    animation-range: cover;
+  }
+  html[data-motion="full"] .scrub-track-r {
+    animation-name: scrub-r;
+  }
+  @keyframes scrub {
+    from { transform: translateX(4%); }
+    to { transform: translateX(-38%); }
+  }
+  @keyframes scrub-r {
+    from { transform: translateX(-30%); }
+    to { transform: translateX(0); }
+  }
+  /* The stage sinks back a little as you scroll past it */
+  html[data-motion="full"] .stage > * {
+    animation: stage-out linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
+  }
+  @keyframes stage-out {
+    to { opacity: 0.2; transform: translateY(-40px); }
+  }
+}
+
+html[data-motion="calm"] .reel-frame-on,
+html[data-motion="calm"] .tile-img {
+  animation: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel-frame-on { animation: none; }
+}
+
+/* Lenis (smooth scroll on /motion only) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+html.lenis {
+  scroll-behavior: auto !important;
+}
+
+/* ---------- /motion kinetic opening ----------
+ * One 10 s loop (--loop). Every piece shares the duration and differs only by delay, so nothing drifts.
+ * Scenes: 1 = 0-29%, 2 = 29-59%, 3 = 60-96%. Overshoot comes from per-keyframe easing, not extra libraries.
+ */
+.kin {
+  container-type: size;
+  --out: cubic-bezier(0.22, 1.35, 0.4, 1);   /* spring-ish landing */
+  --snap: cubic-bezier(0.7, 0, 0.2, 1);      /* quick ease in-out */
+  --in: cubic-bezier(0.6, 0, 0.9, 0.45);     /* gather speed, leave */
+}
+.kin-display {
+  font-family: "Archivo Black", var(--font-sans), sans-serif;
+  letter-spacing: -0.02em;
+}
+.k-s1 { font-size: min(17cqw, 40cqh); letter-spacing: 0.01em; }
+.k-s2 { font-size: min(11.5cqw, 21cqh); line-height: 0.92; }
+.k-s3 { font-size: min(10.5cqw, 19cqh); line-height: 0.98; }
+@container (max-width: 560px) {
+  .k-s1 { font-size: min(19cqw, 34cqh); }
+  .k-s2 { font-size: min(13.5cqw, 19cqh); }
+  .k-s3 { font-size: min(14.5cqw, 17cqh); }
+  .k-s2 > div, .k-s3 > div { margin-left: 0 !important; }
+  .k-s2 > div:nth-child(2) { margin-left: 8cqw !important; }
+  .k-s3 > div:nth-child(2) { margin-left: 5cqw !important; }
+}
+.k-s1 .k-px { font-family: "Silkscreen", monospace; letter-spacing: 0; }
+
+.kin :is(.k-l, .k-card, .k-pill, .k-ring path, .k-g, .k-px, .kin-clock) {
+  animation-duration: var(--loop, 10s);
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-delay: var(--d, 0s);
+}
+.kin :is(.k-g, .k-px) { animation-delay: inherit; }
+.kin[data-paused] * { animation-play-state: paused !important; }
+.k-l { display: inline-block; transform-origin: 50% 88%; will-change: transform, opacity; }
+.k-s1 .k-l { position: relative; }
+.k-px { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.78em; opacity: 0; animation-name: k-px; }
+
+.kin-clock { position: absolute; width: 0; height: 0; animation-name: kin-clock; animation-timing-function: linear; }
+@keyframes kin-clock { from { opacity: 0; } to { opacity: 0; } }
+.kin-blink { animation: kin-blink 1.2s steps(2, jump-none) infinite; }
+@keyframes kin-blink { 50% { opacity: 0.15; } }
+
+/* Scene 1: letters fall, squash on landing, hold, then each tips into its own pose, and squash out */
+.k-l1 { animation-name: k-l1; }
+@keyframes k-l1 {
+  0% { opacity: 0; transform: translateY(-150%) rotate(calc(var(--r) * -1.6)) scale(0.9, 1.6); animation-timing-function: var(--in); }
+  4.6% { opacity: 1; transform: translateY(6%) scale(1.12, 0.78); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+  6.8% { transform: translateY(-3%) scale(0.97, 1.06); animation-timing-function: ease-out; }
+  8.6% { opacity: 1; transform: none; }
+  13% { transform: none; animation-timing-function: var(--out); }
+  16% { transform: translateY(var(--y)) rotate(var(--r)) scale(var(--s)); animation-timing-function: ease-in-out; }
+  22% { transform: translateY(var(--y)) rotate(calc(var(--r) * 1.3)) scale(var(--s)); animation-timing-function: var(--in); }
+  26.5% { opacity: 1; transform: translateY(calc(var(--y) + 12%)) rotate(calc(var(--r) * 1.6)) scale(var(--s), 0.04); }
+  26.6%, 100% { opacity: 0; transform: translateY(calc(var(--y) + 12%)) scale(var(--s), 0.04); }
+}
+.k-g.k-hide { animation-name: k-hide; }
+@keyframes k-hide { 0%, 15.4% { opacity: 1; } 15.5%, 24% { opacity: 0; } 24.1%, 100% { opacity: 1; } }
+@keyframes k-px { 0%, 15.4% { opacity: 0; } 15.5%, 24% { opacity: 1; } 24.1%, 100% { opacity: 0; } }
+.k-g.k-blue { animation-name: k-blue; }
+@keyframes k-blue { 0%, 15.4% { color: var(--color-ink); } 15.5%, 24% { color: var(--color-accent); } 24.1%, 100% { color: var(--color-ink); } }
+
+/* Scene 2: rows spring up letter by letter, then drop away */
+.k-l2 { animation-name: k-l2; }
+@keyframes k-l2 {
+  0%, 29% { opacity: 0; transform: translateY(115%) rotate(calc(var(--r) * 4)) scale(0.8); animation-timing-function: step-end; }
+  29.1% { opacity: 1; transform: translateY(115%) rotate(calc(var(--r) * 4)) scale(0.8); animation-timing-function: var(--out); }
+  34% { opacity: 1; transform: translateY(0) rotate(var(--r)) scale(1); }
+  54% { opacity: 1; transform: translateY(0) rotate(var(--r)) scale(1); animation-timing-function: var(--in); }
+  58% { opacity: 1; transform: translateY(-85%) rotate(calc(var(--r) * -3)) scale(0.85); }
+  58.1%, 100% { opacity: 0; transform: translateY(-85%) scale(0.85); }
+}
+.k-pill { animation-name: k-pill; transform-origin: 30% 60%; }
+@keyframes k-pill {
+  0%, 29% { transform: scale(0); animation-timing-function: var(--out); }
+  34.5% { transform: scale(1); }
+  54% { transform: scale(1); animation-timing-function: var(--in); }
+  57.5%, 100% { transform: scale(0); }
+}
+.k-ring path { stroke-dasharray: 3000; stroke-dashoffset: 3000; animation-name: k-ring; }
+@keyframes k-ring {
+  0%, 35% { stroke-dashoffset: 3000; animation-timing-function: var(--snap); }
+  41%, 57.5% { stroke-dashoffset: 0; }
+  57.6%, 100% { stroke-dashoffset: 3000; }
+}
+
+/* Stickers: pop at spot A, glide to spot B when the sentence arrives, pop out */
+.k-card { animation-name: k-card; }
+@keyframes k-card {
+  0%, 30% { opacity: 0; transform: translate(var(--ax), var(--ay)) rotate(calc(var(--ar) * 4)) scale(0.2); animation-timing-function: step-end; }
+  30.1% { opacity: 1; transform: translate(var(--ax), var(--ay)) rotate(calc(var(--ar) * 4)) scale(0.2); animation-timing-function: var(--out); }
+  35.5% { opacity: 1; transform: translate(var(--ax), var(--ay)) rotate(var(--ar)) scale(1); }
+  56% { opacity: 1; transform: translate(var(--ax), var(--ay)) rotate(var(--ar)) scale(1); animation-timing-function: var(--snap); }
+  64% { opacity: 1; transform: translate(var(--bx), var(--by)) rotate(var(--br)) scale(1); }
+  91% { opacity: 1; transform: translate(var(--bx), var(--by)) rotate(var(--br)) scale(1); animation-timing-function: var(--in); }
+  95% { opacity: 1; transform: translate(var(--bx), var(--by)) rotate(calc(var(--br) * 2.5)) scale(0.2); }
+  95.1%, 100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(0.2); }
+}
+.k-sway { animation: k-sway 3.8s ease-in-out infinite alternate; }
+@keyframes k-sway { from { transform: rotate(-2.5deg) translateY(-2px); } to { transform: rotate(2.5deg) translateY(3px); } }
+
+/* Scene 3: sentence bounces in per letter, then each letter keeps a slow wave */
+.k-l3 { animation-name: k-l3; }
+@keyframes k-l3 {
+  0%, 60% { opacity: 0; transform: translateY(125%) rotate(calc(var(--r) * 3)) scale(0.9, 1.4); animation-timing-function: step-end; }
+  60.1% { opacity: 1; transform: translateY(125%) rotate(calc(var(--r) * 3)) scale(0.9, 1.4); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+  64.5% { transform: translateY(-7%) rotate(var(--r)) scale(1.08, 0.88); animation-timing-function: ease-out; }
+  66.8% { transform: translateY(1%) scale(0.98, 1.04); animation-timing-function: ease-out; }
+  68.5% { opacity: 1; transform: rotate(var(--r)); }
+  91% { opacity: 1; transform: rotate(var(--r)); animation-timing-function: var(--in); }
+  95% { opacity: 1; transform: translateY(70%) rotate(calc(var(--r) * -2)) scale(1, 0.05); }
+  95.1%, 100% { opacity: 0; transform: translateY(70%) scale(1, 0.05); }
+}
+.k-wave { display: inline-block; animation: k-wave 1.7s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes k-wave { 0%, 100% { transform: translateY(-3%) rotate(-1.5deg); } 50% { transform: translateY(3%) rotate(1.5deg); } }
+
+/* Motion off (or reduced motion): hold the sentence as a still */
+html[data-motion="calm"] .kin * { animation: none !important; }
+html[data-motion="calm"] .kin :is(.k-s1, .k-s2, .k-card) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .kin * { animation: none !important; }
+  .kin :is(.k-s1, .k-s2, .k-card) { display: none; }
+}
+
+/* Links whose letters roll up on hover (each letter has a copy waiting underneath) */
+.roll {
+  display: inline-flex;
+  overflow: hidden;
+  line-height: 1.25;
+  height: 1.25em;
+}
+.roll > span {
+  display: inline-flex;
+  flex-direction: column;
+  white-space: pre;
+  transition: transform 420ms var(--ease-out);
+  transition-delay: calc(var(--i) * 16ms);
+}
+.roll:hover > span,
+a:hover .roll > span,
+a:focus-visible .roll > span {
+  transform: translateY(-50%);
+}

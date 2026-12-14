@@ -5,7 +5,7 @@ import { profile } from "@/lib/content/profile";
 
 export function Footer() {
   return (
-    <footer className="border-t border-line pb-28 md:pb-32">
+    <footer className="border-t border-line pb-28 md:pb-32 print:hidden">
       <Container className="flex flex-col gap-6 pt-8 md:flex-row md:items-center md:justify-between">
         <Meta>
           © 2026 {profile.name} · {profile.location} · {profile.timezone}
@@ -16,6 +16,9 @@ export function Footer() {
               {l.label}
             </a>
           ))}
+          <Link href="/resume" className="transition-colors duration-150 hover:text-ink">
+            Résumé
+          </Link>
           <Link href="/system" className="transition-colors duration-150 hover:text-ink">
             Design system
           </Link>

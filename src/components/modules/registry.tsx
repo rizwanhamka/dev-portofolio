@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import type { ModuleKey, Shot } from "@/lib/content/projects";
 import { SCHEMAS } from "@/lib/content/schemas";
-import { PREDICT_API, SATUSEHAT_API, YAYASAN_API } from "./api-configs";
+import { CHIFFON_API, PREDICT_API, SATUSEHAT_API, YAYASAN_API } from "./api-configs";
 import { BORROW_FLOW } from "./flow";
 
 // Each module is its own chunk, so a case study only loads what it shows.
@@ -13,7 +13,6 @@ const ErdExplorer = dynamic(() => import("./erd").then((m) => m.ErdExplorer), { 
 const ApiPlayground = dynamic(() => import("./api").then((m) => m.ApiPlayground), { loading: Loading });
 const StateFlow = dynamic(() => import("./flow").then((m) => m.StateFlow), { loading: Loading });
 const PipelineRun = dynamic(() => import("./pipeline").then((m) => m.PipelineRun), { loading: Loading });
-const BakeryDashboard = dynamic(() => import("./bakery").then((m) => m.BakeryDashboard), { loading: Loading });
 const MotionItEditor = dynamic(() => import("./motionit").then((m) => m.MotionItEditor), { loading: Loading });
 const CvAudit = dynamic(() => import("./cvaudit").then((m) => m.CvAudit), { loading: Loading });
 const PhishingLab = dynamic(() => import("@/components/ml/phishing").then((m) => m.PhishingLab), { loading: Loading });
@@ -29,6 +28,9 @@ const SignForgeDemo = dynamic(() => import("./real").then((m) => m.SignForgeDemo
 const Graph = dynamic(() => import("./real").then((m) => m.NamedGraph), { loading: Loading });
 const GempaLive = dynamic(() => import("./gempa").then((m) => m.GempaLive), { loading: Loading });
 const GempaPipeline = dynamic(() => import("./gempa").then((m) => m.GempaPipeline), { loading: Loading });
+const ChiffonBranch = dynamic(() => import("./chiffon").then((m) => m.ChiffonBranch), { loading: Loading });
+const LspFlow = dynamic(() => import("./lsp").then((m) => m.LspFlow), { loading: Loading });
+const LspPleno = dynamic(() => import("./lsp").then((m) => m.LspPleno), { loading: Loading });
 const GalleryView = dynamic(() => import("./gallery").then((m) => m.Gallery), { loading: Loading });
 
 export function ShotGallery({ shots }: { shots: Shot[] }) {
@@ -48,7 +50,7 @@ export function ModuleView({ module }: { module: ModuleKey }) {
     case "data-explorer":
       return <DataExplorer />;
     case "api-predict":
-      return <ApiPlayground {...PREDICT_API} />;
+      return <ApiPlayground {...PREDICT_API} live />;
     case "bem-roles":
       return <BemRoles />;
     case "erd-bem":
@@ -61,10 +63,14 @@ export function ModuleView({ module }: { module: ModuleKey }) {
       return <PipelineRun />;
     case "erd-library":
       return <ErdExplorer schema={SCHEMAS.library} />;
-    case "bakery-dashboard":
-      return <BakeryDashboard />;
-    case "erd-chiffon":
-      return <ErdExplorer schema={SCHEMAS.chiffon} />;
+    case "chiffon-branch":
+      return <ChiffonBranch />;
+    case "api-chiffon":
+      return <ApiPlayground {...CHIFFON_API} />;
+    case "lsp-flow":
+      return <LspFlow />;
+    case "lsp-pleno":
+      return <LspPleno />;
     case "borrowing-flow":
       return <StateFlow config={BORROW_FLOW} />;
     case "erd-silaboe":

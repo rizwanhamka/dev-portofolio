@@ -246,7 +246,7 @@ export function GempaLive() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4">
           <div className="overflow-hidden rounded-md ring-1 ring-line">
             <QuakeMap quakes={shown} sel={sel} onSelect={(q) => setSelT(q.t)} />
@@ -284,7 +284,7 @@ export function GempaLive() {
         </div>
       </div>
 
-      <div className="grid gap-8 border-t border-line pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-8 border-t border-line pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div>
           <div className="mb-4 text-caption text-ink-2">Analysis of the {stats.n} quakes in the feed</div>
           <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
@@ -408,7 +408,7 @@ export function GempaPipeline() {
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
       <div className="flex flex-col gap-4">
         <GlassActionButton
           material="tinted"

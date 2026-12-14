@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { ArrowUpRight, Lock } from "lucide-react";
 import { GlassTabs } from "@/components/liquid-glass";
 import { TRACKS, TRACK_LABEL, type Track } from "@/lib/content/projects";
 import { cn } from "@/lib/cn";
+import { ROLE_EVENT } from "@/lib/role-filter";
 
 export type WorkItem = {
   slug: string;
@@ -21,8 +22,33 @@ export type WorkItem = {
 // Column spans out of 12, repeated: a wide card, a narrow one, then the reverse, then thirds.
 const RHYTHM = [7, 5, 5, 7, 4, 4, 4];
 
+// ?role=ml in the URL filters the grid, so a recruiter can share the view they found
+const VALID = new Set(TRACKS.map((t) => t.value as string));
+const subscribe = (cb: () => void) => {
+  window.addEventListener("popstate", cb);
+  window.addEventListener(ROLE_EVENT, cb);
+  return () => {
+    window.removeEventListener("popstate", cb);
+    window.removeEventListener(ROLE_EVENT, cb);
+  };
+};
+const roleFromUrl = () => {
+  const r = new URLSearchParams(window.location.search).get("role") ?? "all";
+  return VALID.has(r) ? r : "all";
+};
+
 export function WorkIndex({ items, covers }: { items: WorkItem[]; covers: Record<string, ReactNode> }) {
-  const [filter, setFilter] = useState<string>("all");
+  const fromUrl = useSyncExternalStore(subscribe, roleFromUrl, () => "all");
+  const [picked, setPicked] = useState<{ value: string; url: string } | null>(null);
+  // A pick made here wins until the URL's role changes again
+  const filter = picked && picked.url === fromUrl ? picked.value : fromUrl;
+  const setFilter = (v: string) => {
+    setPicked({ value: v, url: fromUrl });
+    const url = new URL(window.location.href);
+    if (v === "all") url.searchParams.delete("role");
+    else url.searchParams.set("role", v);
+    window.history.replaceState(window.history.state, "", url);
+  };
   const shown = items.filter((p) => filter === "all" || p.tracks.includes(filter as Track));
 
   return (

@@ -15,7 +15,7 @@ export function ProjectCover({ slug, className, priority }: { slug: string; clas
   return (
     <div className={cn("overflow-hidden rounded-sm bg-page shadow-frame ring-1 ring-line", className)}>
       {real ? (
-        <Image src={real} alt="" width={1600} height={1000} className="h-auto w-full" priority={priority} sizes="(min-width: 1024px) 60vw, 100vw" />
+        <Image quality={90} src={real} alt="" width={1600} height={1000} className="h-auto w-full" priority={priority} sizes="(min-width: 1024px) 60vw, 100vw" />
       ) : screen ? (
         <ScaledScreen>{screen.render()}</ScaledScreen>
       ) : null}

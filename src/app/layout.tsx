@@ -7,6 +7,8 @@ import { Footer } from "@/components/site/footer";
 import { Dock } from "@/components/site/dock";
 import { Toaster } from "@/components/site/toaster";
 import { profile } from "@/lib/content/profile";
+import { projects, TRACK_LABEL } from "@/lib/content/projects";
+import { PaletteTrigger } from "@/components/site/palette-trigger";
 
 export const metadata: Metadata = {
   title: {
@@ -44,6 +46,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
         <Dock />
         <Toaster />
+        <PaletteTrigger
+          projects={projects.map((p) => ({ slug: p.slug, title: p.title, kind: p.kind, tracks: p.tracks.map((t) => TRACK_LABEL[t]).join(" "), stack: p.stack.join(" ") }))}
+        />
       </body>
     </html>
   );

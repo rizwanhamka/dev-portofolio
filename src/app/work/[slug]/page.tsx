@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { ArrowRight, Lock } from "lucide-react";
+import { ArrowDown, ArrowRight, Lock, Mail } from "lucide-react";
+import { profile } from "@/lib/content/profile";
 import { Container, SectionLabel } from "@/components/ui/layout";
+import { TechTag } from "@/components/ui/tech";
 import { Body, Caption, H3, Meta, Title } from "@/components/ui/type";
-import { Stat, Tag, TextLink } from "@/components/ui/bits";
+import { Stat, TextLink } from "@/components/ui/bits";
 import { ProjectCover } from "@/components/site/cover";
 import { ModuleView, ShotGallery } from "@/components/modules/registry";
 import { TRACK_LABEL, getProject, neighbours, projects, type Block } from "@/lib/content/projects";
@@ -35,6 +37,7 @@ async function CaseStudyContent({ params }: { params: PageProps<"/work/[slug]">[
   const p = getProject(slug);
   if (!p) notFound();
   const { next } = neighbours(slug);
+  const demos = p.story.filter((b): b is Extract<Block, { type: "module" }> => b.type === "module");
   let chapter = 0;
 
   return (
@@ -70,10 +73,45 @@ async function CaseStudyContent({ params }: { params: PageProps<"/work/[slug]">[
         </dl>
         <div className="mt-6 flex flex-wrap gap-2">
           {p.stack.map((s) => (
-            <Tag key={s}>{s}</Tag>
+            <TechTag key={s} name={s} />
           ))}
         </div>
         {p.privateNote && <Caption className="mt-4">{p.privateNote}</Caption>}
+
+        {(p.outcomes?.length || demos.length > 0) && (
+          <div className="mt-10 grid gap-6 rounded-xl bg-wash p-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:p-8">
+            {p.outcomes?.length ? (
+              <div>
+                <Meta>In short</Meta>
+                <ul className="mt-3 flex flex-col gap-2">
+                  {p.outcomes.map((o) => (
+                    <li key={o} className="flex gap-3 text-body text-ink">
+                      <span aria-hidden className="mt-[9px] size-1.5 shrink-0 rotate-45 rounded-[1px] bg-accent" />
+                      {o}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <div />
+            )}
+            {demos.length > 0 && (
+              <nav aria-label="Interactive demos on this page">
+                <Meta>Try it on this page</Meta>
+                <ul className="mt-3 flex flex-col">
+                  {demos.map((d) => (
+                    <li key={d.module}>
+                      <a href={`#demo-${d.module}`} className="group flex min-h-10 items-center justify-between gap-3 border-t border-line text-caption text-ink-2 transition-colors duration-150 hover:text-ink">
+                        {d.title}
+                        <ArrowDown size={14} strokeWidth={1.5} className="shrink-0 text-ink-3 transition-transform duration-150 group-hover:translate-y-0.5" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+          </div>
+        )}
       </Container>
 
       <Container className="mt-12 md:mt-16">
@@ -88,6 +126,21 @@ async function CaseStudyContent({ params }: { params: PageProps<"/work/[slug]">[
           return <BlockView key={i} block={b} index={chapter} />;
         })}
       </div>
+
+      <Container className="pb-10">
+        <div className="flex flex-col items-start justify-between gap-4 border-t border-line pt-8 sm:flex-row sm:items-center">
+          <div>
+            <Title>Questions about {p.title}?</Title>
+            <Caption className="mt-1">I can walk you through the code or the decisions in a short call</Caption>
+          </div>
+          <a
+            href={`mailto:${profile.email}?subject=${encodeURIComponent(`About ${p.title}`)}`}
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-caption font-medium text-white transition-opacity duration-150 hover:opacity-85"
+          >
+            <Mail size={16} strokeWidth={1.5} /> Email me about it
+          </a>
+        </div>
+      </Container>
 
       <Container className="pb-20 md:pb-28">
         <Link href={`/work/${next.slug}`} className="group grid items-center gap-6 rounded-xl bg-wash p-6 transition-colors duration-200 hover:bg-raised md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:p-10">
@@ -181,7 +234,7 @@ function BlockView({ block, index }: { block: Block; index: number }) {
       );
     case "module":
       return (
-        <Container className="mt-16 md:mt-20">
+        <Container id={`demo-${block.module}`} className="mt-16 scroll-mt-8 md:mt-20">
           <div className="mb-6 max-w-[40rem]">
             <Title>{block.title}</Title>
             <Caption className="mt-2">{block.caption}</Caption>

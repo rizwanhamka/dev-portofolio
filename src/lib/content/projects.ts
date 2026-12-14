@@ -31,8 +31,10 @@ export type ModuleKey =
   | "component-system"
   | "pipeline"
   | "erd-library"
-  | "bakery-dashboard"
-  | "erd-chiffon"
+  | "chiffon-branch"
+  | "api-chiffon"
+  | "lsp-flow"
+  | "lsp-pleno"
   | "borrowing-flow"
   | "erd-silaboe"
   | "api-satusehat"
@@ -67,6 +69,8 @@ export type Project = {
   tracks: Track[];
   stack: string[];
   summary: string;
+  /** Three lines a recruiter can read in ten seconds: what it does, scale, the hard part */
+  outcomes?: string[];
   links: { label: string; href: string }[];
   privateNote?: string;
   story: Block[];
@@ -83,6 +87,11 @@ export const projects: Project[] = [
     tracks: ["fullstack", "ml", "frontend"],
     stack: ["React 19", "PixiJS v8", "TypeScript", "Zustand", "Node.js", "Zod", "fflate", "ag-psd", "Python", "Vitest"],
     summary: "A file-first animation studio where people and coding agents edit the same schema-validated JSON",
+    outcomes: [
+      "People and coding agents edit the same schema-validated JSON, so an agent's change is a reviewable patch",
+      "12-package monorepo with 61 Vitest tests, rigging with 2-bone IK and FABRIK",
+      "Round-trips to After Effects 2026 through a .jsx export and a live bridge",
+    ],
     links: [{ label: "GitHub", href: "https://github.com/rizwanhamka" }], // TODO(real): repo URL
     story: [
       {
@@ -155,11 +164,16 @@ export const projects: Project[] = [
     year: "2026",
     role: "ML engineer & full-stack",
     tracks: ["ml", "fullstack"],
-    stack: ["Python", "scikit-learn", "Pandas", "joblib", "Flask", "Chrome Extension", "Vercel"],
+    stack: ["Python", "scikit-learn", "Pandas", "joblib", "Flask", "Hugging Face Spaces", "Chrome Extension", "Vercel"],
     summary: "A calibrated model that checks a link in 12.8 ms, served from Flask to a browser extension",
+    outcomes: [
+      "97.65% accuracy and ROC-AUC 0.9975 on 2,211 held-out URLs",
+      "Picked the model that fits a browser: 262× smaller and 77× faster than the ensemble",
+      "Deployed as a Flask API on Hugging Face Spaces and used by a Chrome extension",
+    ],
     links: [
       { label: "Live app", href: "https://phising-detector-ugm.vercel.app" },
-      { label: "GitHub", href: "https://github.com/rizwanhamka" }, // TODO(real): repo URL
+      { label: "API on Hugging Face", href: "https://huggingface.co/spaces/riizwnn/phising-detector-api" },
     ],
     story: [
       {
@@ -181,7 +195,7 @@ export const projects: Project[] = [
         type: "module",
         module: "phishing-lab",
         title: "Check a link the way the extension does",
-        caption: "This demo extracts the URL features in your browser and scores them with a small stand-in model. The deployed API extracts all 30 features, including SSL and DNS",
+        caption: "Each check goes to the deployed model on Hugging Face Spaces, which extracts the 30 features, including SSL, DNS and WHOIS, and scores them. If the Space is asleep, an in-browser estimate stands in and says so",
       },
       {
         type: "chapter",
@@ -228,7 +242,7 @@ export const projects: Project[] = [
         type: "module",
         module: "api-predict",
         title: "The /predict endpoint",
-        caption: "Responses from the real test run: a safe URL, an IP-based phishing URL and a lookalike domain",
+        caption: "Sent live to the Space. Change the url in the body and send your own; the recorded response shows only if the API does not answer",
       },
     ],
   },
@@ -242,6 +256,11 @@ export const projects: Project[] = [
     tracks: ["frontend", "fullstack"],
     stack: ["Next.js 15", "React 19", "Supabase", "PostgreSQL RLS", "ImageKit", "Sharp", "WordPress"],
     summary: "Shipped the 2025 WordPress site, then built the 2026 Next.js platform with a role-based CMS",
+    outcomes: [
+      "Led the project twice: a WordPress site in 2025, a Next.js platform in 2026",
+      "Three roles checked in middleware, in the page and again in Postgres RLS",
+      "13 Supabase tables, and size and WebP rules on every upload to ImageKit",
+    ],
     links: [
       { label: "bemkmsvugm.com", href: "https://bemkmsvugm.com" },
       { label: "bemkm.sv.ugm.ac.id", href: "https://bemkm.sv.ugm.ac.id" },
@@ -319,6 +338,11 @@ export const projects: Project[] = [
     tracks: ["frontend"],
     stack: ["React", "Scroll storytelling", "Design system", "Git flow"],
     summary: "An illustrated festival site that tells its story as you scroll, and a pitch deck built as a website",
+    outcomes: [
+      "An illustrated story that unfolds as you scroll, built for one concert day",
+      "The 16-slide pitch deck is a website too, so sponsors open a link, not a file",
+      "A small component system the whole team built pages with",
+    ],
     links: [
       { label: "perantarafest.com", href: "https://perantarafest.com" },
       { label: "Pitch deck", href: "https://perantaraslidesdeck.vercel.app" },
@@ -339,7 +363,6 @@ export const projects: Project[] = [
         caption: "Live screens from perantarafest.com, in scroll order",
         shots: [
           { src: "/gallery/perantara-1.webp", label: "Hero", url: "perantarafest.com", frame: "browser" },
-          { src: "/gallery/perantara-2.webp", label: "Sunrise", url: "perantarafest.com", frame: "browser" },
           { src: "/gallery/perantara-3.webp", label: "Line-up", url: "perantarafest.com/#lineup", frame: "browser" },
         ],
       },
@@ -376,6 +399,11 @@ export const projects: Project[] = [
     tracks: ["ml", "fullstack", "frontend"],
     stack: ["Next.js 16", "React 19", "Gemini", "Function calling", "Supabase", "PostgreSQL RLS", "TanStack Query", "Zod", "Gmail API", "PWA"],
     summary: "A single-user assistant that remembers, reads my class schedule and logs my spending from Gmail",
+    outcomes: [
+      "Gemini with function calling: it saves memories and reads my schedule and spending",
+      "Every row in seven Supabase tables belongs to one user, enforced with RLS",
+      "Gmail sync every 15 minutes turns payment emails into transactions",
+    ],
     links: [{ label: "GitHub", href: "https://github.com/rizwanhamka/hana" }],
     story: [
       {
@@ -438,6 +466,11 @@ export const projects: Project[] = [
     tracks: ["ml", "fullstack"],
     stack: ["Python", "Pandas", "BMKG API", "Google Sheets API", "Cartopy", "Matplotlib", "Pillow", "instagrapi"],
     summary: "Pulls BMKG's latest earthquake, keeps a dataset in Google Sheets and posts a designed map to Instagram",
+    outcomes: [
+      "Reads BMKG's open feed, de-duplicates against the dataset and posts without a person",
+      "Plots the epicentre with Cartopy and composes the post with Pillow",
+      "The page here runs on BMKG's live feed in your browser",
+    ],
     links: [
       { label: "GitHub", href: "https://github.com/rizwanhamka/InfoGEMPAIndonesia" },
       { label: "@infogempaid", href: "https://www.instagram.com/infogempaid/" },
@@ -475,6 +508,11 @@ export const projects: Project[] = [
     tracks: ["frontend"],
     stack: ["JavaScript", "PDF.js", "jsPDF", "JSZip", "Canvas API", "Vercel"],
     summary: "Signs a whole folder of certificates at once, entirely in the browser",
+    outcomes: [
+      "Signs a whole batch of PDFs or images at once, entirely in the browser",
+      "Nothing is uploaded: files never leave the device",
+      "Nine anchors, drag to place, size and opacity apply to every file",
+    ],
     links: [
       { label: "signforges.vercel.app", href: "https://signforges.vercel.app" },
       { label: "GitHub", href: "https://github.com/rizwanhamka/SignForge" },
@@ -545,30 +583,54 @@ export const projects: Project[] = [
   {
     slug: "lsp-ugm",
     title: "LSP UGM",
-    kind: "Certification institute portal",
+    kind: "Competency certification platform",
     client: "Lembaga Sertifikasi Profesi UGM",
-    year: "2025 – 2026", // TODO(real): confirm years
-    role: "Frontend developer",
-    tracks: ["frontend"],
-    stack: ["Web platform", "Google sign-in", "Team workflow"],
-    summary: "The portal where UGM students find a BNSP scheme and go from invitation to certificate",
+    year: "2024 – 2026",
+    role: "Developer in the PAD team", // TODO(real): confirm your exact role and the parts you built
+    tracks: ["fullstack", "frontend"],
+    stack: ["Laravel 10", "Livewire 3", "Jetstream", "Tailwind CSS", "MySQL 8", "Redis", "Swagger", "Docker", "GitHub Actions"],
+    summary: "The platform that takes a UGM student from invitation to BNSP certificate, with every rule enforced on the server",
+    outcomes: [
+      "Runs the full BNSP flow: 9 stages, from FR.APL.01 to the plenary and the certificate",
+      "447 web routes and 75 API routes over 160 migrations, with five roles kept apart",
+      "Rules live on the server: forms unlock in order, assessors cannot judge their own candidates",
+    ],
     links: [{ label: "lsp-ugm.id", href: "https://lsp-ugm.id" }],
     story: [
       {
         type: "chapter",
         label: "Context",
-        title: "Certification, explained before it is asked",
+        title: "Certification is a chain of signatures",
         body: [
-          "LSP P1 UGM certifies the competencies of UGM students against schemes approved by BNSP. I built frontend pages for its portal in a team, with requirements from the institute's staff: a home page that explains the six steps, a scheme catalogue students can search and filter, and the guide.",
+          "LSP P1 UGM certifies students against schemes approved by BNSP. Every certificate passes through candidates, admins, assessors, a validator and a technical committee, and each of them signs a different form: APL, AK, IA, MAPA.",
+          "The platform turns that paper chain into one Laravel application with Livewire screens. A form opens only when the one before it is signed, and the server checks it, not just the page.",
         ],
       },
       {
         type: "gallery",
-        title: "The portal",
-        caption: "Live screens from lsp-ugm.id",
-        shots: [
-          { src: "/gallery/lsp-1.webp", label: "Beranda", url: "lsp-ugm.id", frame: "browser" },
-          { src: "/gallery/lsp-2.webp", label: "Skema sertifikasi", url: "lsp-ugm.id/skema", frame: "browser" },
+        title: "The public portal",
+        caption: "The scheme catalogue on lsp-ugm.id, where every candidate starts",
+        shots: [{ src: "/gallery/lsp-2.webp", label: "Skema sertifikasi", url: "lsp-ugm.id/skema", frame: "browser" }],
+      },
+      {
+        type: "module",
+        module: "lsp-flow",
+        title: "Nine stages, each with a rule",
+        caption: "From the repo's own alur-bisnis.md, the document the admin page renders. Select a stage",
+      },
+      {
+        type: "module",
+        module: "lsp-pleno",
+        title: "Who gets into the plenary",
+        caption: "The three tiers the plenary page computes, and the separation-of-duties check. Toggle the switches",
+      },
+      {
+        type: "facts",
+        items: [
+          { value: "160", label: "Database migrations" },
+          { value: "447", label: "Web routes" },
+          { value: "75", label: "API routes, documented with Swagger" },
+          { value: "5", label: "Roles: asesi, admin, asesor, validator, technical committee" },
         ],
       },
       {
@@ -589,6 +651,10 @@ export const projects: Project[] = [
     tracks: ["frontend"],
     stack: ["Figma", "React", "TypeScript", "Tailwind CSS", "WXT", "Manifest V3"],
     summary: "A chat interface for Yogyakarta's public data, as a full-page site and a widget on the IDMC portal",
+    outcomes: [
+      "Designed the chat for Yogyakarta's public data, as a page and as a portal widget",
+      "Suggested questions lead people to datasets they did not know to ask for",
+    ],
     links: [
       { label: "Live chatbot", href: "https://ai-idmc.datains.id/chat" },
       { label: "GitHub", href: "https://github.com/hmnnanxiety/idmc-chatbot" },
@@ -629,6 +695,11 @@ export const projects: Project[] = [
     tracks: ["fullstack", "frontend"],
     stack: ["Laravel", "Blade", "Tailwind CSS", "Vite", "MySQL", "Kotlin", "Express.js", "Vercel"],
     summary: "One Laravel CMS that runs the foundation's site and its TK, SD, SMP and SMA sites",
+    outcomes: [
+      "One Laravel CMS runs five school websites, each in its own colour",
+      "Admins are scoped per site, so the SD team cannot edit the SMA pages",
+      "An Express API feeds the Android app parents use",
+    ],
     links: [{ label: "GitHub", href: "https://github.com/rizwanhamka/PAD-Compro" }],
     story: [
       {
@@ -663,36 +734,52 @@ export const projects: Project[] = [
   {
     slug: "chiffon-wonosari",
     title: "Chiffon Wonosari Krumpul",
-    kind: "Bakery sales and inventory system",
+    kind: "Bakery branch management system",
     client: "Chiffon Wonosari Krumpul",
     year: "2025", // TODO(real): confirm year
-    role: "Full-stack developer",
-    tracks: ["fullstack"],
-    stack: ["Laravel", "Blade", "MySQL", "Tailwind CSS"],
-    summary: "One system for revenue, goods flow and branch sales across a bakery's outlets",
+    role: "Frontend developer", // TODO(real): confirm role
+    tracks: ["frontend", "fullstack"],
+    stack: ["Laravel Blade", "Bootstrap 5", "JavaScript", "REST API", "Bearer tokens", "SheetJS"],
+    summary: "Branch staff record every sale and expense by shift, and the owner gets a printable profit and loss per branch",
+    outcomes: [
+      "Two roles from one login: the owner sees every branch, a branch sees only itself",
+      "Sales carry type, shift and discount in % or Rp, so the report matches what the till did",
+      "Bulk import from Excel with a preview, and a Laba Rugi report printed straight to PDF",
+    ],
     links: [],
-    privateNote: "Source code belongs to the client. A walkthrough is available on request.",
+    privateNote: "The repository is private. A walkthrough is available on request.",
     story: [
       {
         type: "chapter",
         label: "Problem",
         title: "Three outlets, three notebooks, no single number",
         body: [
-          "The bakery tracked sales and stock per outlet on paper. The owner could not answer simple questions, like which branch sold the most pandan chiffon last week or how much flour was left, without phoning around.",
-          "I built a Laravel system that records every sale and every stock movement against a branch, so revenue and inventory become two views of the same data.",
+          "The bakery tracked sales and costs per outlet on paper. The owner could not answer simple questions, like which branch sold the most pandan chiffon last week, without phoning around.",
+          "The frontend is a set of Blade views that hold no data of their own. Each page calls the bakery's REST API with a bearer token, so the same views serve the owner and every branch, and the API decides what each may see.",
         ],
       },
       {
         type: "module",
-        module: "bakery-dashboard",
-        title: "Record a sale and watch the numbers move",
-        caption: "Pick a branch and record a sale. Revenue, the stock ledger and the low-stock list update from the same transaction. Sample data",
+        module: "chiffon-branch",
+        title: "Run a branch for a day",
+        caption: "Record sales and expenses the way the branch forms do, then open Laba rugi. The report is computed from your rows. Products and prices are sample data",
+      },
+      {
+        type: "list",
+        label: "Build",
+        title: "What the frontend handles",
+        items: [
+          { title: "Role routing at the door", body: "Login stores the token and role; the root route sends the owner to /admin and staff to /branch, and returns everyone else to /login." },
+          { title: "Branch prices", body: "The owner sets a base price per product, and each branch can override it, so the same cake can cost more in town." },
+          { title: "Bulk import", body: "Staff upload a filled Excel template. SheetJS parses it in the browser and shows a preview with row counts before anything is sent." },
+          { title: "Printable report", body: "Laba Rugi groups income by product with its share of the total, lists expenses and prints with window.print(), no PDF library needed." },
+        ],
       },
       {
         type: "module",
-        module: "erd-chiffon",
-        title: "Sales and stock share one ledger",
-        caption: "Select a table to see its columns, relations and rows",
+        module: "api-chiffon",
+        title: "The API the views call",
+        caption: "Paths from the fetch calls in the Blade views. Responses are simulated in the same shape",
       },
     ],
   },

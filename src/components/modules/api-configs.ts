@@ -3,8 +3,8 @@ import type { Endpoint } from "./api";
 // Response shapes follow each API. Identifiers and values are made up.
 
 export const PREDICT_API: { base: string; endpoints: Endpoint[] } = {
-  base: "http://127.0.0.1:5000",
-  // Responses from the real test run in SLIDE_NOTES.md (features lists trimmed to the flagged ones)
+  base: "https://riizwnn-phising-detector-api.hf.space",
+  // Sent live to the Space. These recorded responses only show if it cannot be reached
   endpoints: [
     {
       id: "predict-safe",
@@ -179,6 +179,81 @@ export const YAYASAN_API: { base: string; endpoints: Endpoint[] } = {
       ms: 180,
       status: 201,
       response: () => ({ id: "PPDB-27-0420", status: "registered", next: "Upload documents in the app" }),
+    },
+  ],
+};
+
+// Chiffon: paths and fields from the fetch calls in fe-tokoroti's Blade views; values are sample data
+export const CHIFFON_API: { base: string; endpoints: Endpoint[] } = {
+  base: "{API_URL}",
+  endpoints: [
+    {
+      id: "login",
+      method: "POST",
+      path: "/login",
+      summary: "Exchange credentials for a token and role",
+      body: { username: "kasir.wonosari", password: "••••••••" },
+      issuesToken: true,
+      ms: 180,
+      status: 200,
+      response: ({ token }) => ({ token, admin: false }),
+    },
+    {
+      id: "dashboard",
+      method: "GET",
+      path: "/branch/dashboard",
+      summary: "Counts for the branch hero card",
+      auth: true,
+      ms: 120,
+      status: 200,
+      response: () => ({ branch_product_count: 14, branch_product_history_count: 382, branch_expense_history_count: 96 }),
+    },
+    {
+      id: "products",
+      method: "GET",
+      path: "/branch/products",
+      summary: "Products with this branch's price",
+      auth: true,
+      ms: 140,
+      status: 200,
+      response: () => ({
+        data: [
+          { id: 1, product: { id: 1, name: "Chiffon Pandan", price: 65000 }, branch_price: 65000 },
+          { id: 2, product: { id: 2, name: "Chiffon Cokelat", price: 70000 }, branch_price: 72000 },
+        ],
+        current_page: 1,
+        last_page: 1,
+      }),
+    },
+    {
+      id: "history",
+      method: "POST",
+      path: "/branch/histories/products",
+      summary: "Record a sale",
+      auth: true,
+      body: { date: "2026-12-12", shift: "pagi", product_id: 2, transaction_type: "pesanan", quantity: 12, discount_percent: 10, discount_price: 0, description: "Arisan RT 04" },
+      ms: 160,
+      status: 201,
+      response: () => ({ id: 383, product_price: 72000, quantity: 12, discount_percent: 10, discount_price: 0, total: 777600 }),
+    },
+    {
+      id: "labarugi",
+      method: "GET",
+      path: "/branch/labarugi?start_date=2026-12-01&end_date=2026-12-31",
+      summary: "Profit and loss for a period",
+      auth: true,
+      ms: 220,
+      status: 200,
+      response: () => ({
+        branch_name: "CABANG WONOSARI",
+        products: [
+          { name: "Chiffon Pandan", income: 5850000 },
+          { name: "Chiffon Cokelat", income: 4377600 },
+        ],
+        total_income: 10227600,
+        expenses: [{ name: "Tepung terigu", nominal: 2400000 }],
+        total_expense: 2400000,
+      }),
     },
   ],
 };

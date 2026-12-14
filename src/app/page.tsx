@@ -1,13 +1,15 @@
 import { ArrowRight, Download } from "lucide-react";
 import { Container, Section } from "@/components/ui/layout";
+import { TechTag } from "@/components/ui/tech";
+import { ClientMarquee } from "@/components/home/clients";
 import { Body, Caption, Meta } from "@/components/ui/type";
 import { ButtonLink } from "@/components/ui/button";
-import { Stat, Tag, TextLink } from "@/components/ui/bits";
+import { Stat, TextLink } from "@/components/ui/bits";
 import { ProjectCover } from "@/components/site/cover";
 import { HeroTimeline, type Clip } from "@/components/home/hero-timeline";
 import { WorkIndex } from "@/components/home/work-index";
 import { LabStill } from "@/components/home/lab-art";
-import { CopyEmail } from "@/components/home/bits";
+import { CopyEmail, RoleChips } from "@/components/home/bits";
 import { IntroGate } from "@/components/site/intro-gate";
 import { ClassifierPlayground } from "@/components/ml/classifier";
 import { MotionStill } from "@/components/motion/still";
@@ -64,8 +66,11 @@ export default function Home() {
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="animate-rise lg:col-span-5">
             <Meta>Software engineering · UGM · Yogyakarta</Meta>
-            <h1 className="mt-5 text-[2.5rem] leading-[2.75rem] font-[450] tracking-[-0.025em] text-ink md:text-[3.5rem] md:leading-[3.75rem] md:tracking-[-0.03em]">
-              I build web platforms, train models that ship, and animate the parts in between
+            <h1 className="mt-5 text-[2.5rem] leading-[2.75rem] font-[400] tracking-[-0.025em] text-ink-2 md:text-[3.5rem] md:leading-[3.75rem] md:tracking-[-0.03em]">
+              I build <strong className="font-semibold text-ink">web platforms</strong>, train{" "}
+              <em className="font-medium italic text-ink">models that ship</em>, and{" "}
+              <strong className="font-semibold italic text-ink">animate</strong> the parts{" "}
+              <em className="italic text-ink">in between</em>
             </h1>
             <p className="mt-6 max-w-[32rem] text-lead text-ink-2">
               I&apos;m Rizwan, a Software Engineering student at Universitas Gadjah Mada with six years of motion design behind my code. Open to a 4–5 month
@@ -79,6 +84,7 @@ export default function Home() {
                 Download CV
               </ButtonLink>
             </div>
+            <RoleChips />
           </div>
           <div className="lg:col-span-7">
             <HeroTimeline clips={CLIPS} previews={previews} />
@@ -90,6 +96,7 @@ export default function Home() {
             <Stat key={f.label} value={f.value} label={f.label} />
           ))}
         </div>
+        <ClientMarquee />
       </Container>
 
       {/* Work ------------------------------------------------------------------------------ */}
@@ -189,9 +196,7 @@ export default function Home() {
                   <dt className="text-caption text-ink">{s.group}</dt>
                   <dd className="flex flex-wrap gap-1.5">
                     {s.items.map((i) => (
-                      <Tag key={i} className="bg-page ring-1 ring-line">
-                        {i}
-                      </Tag>
+                      <TechTag key={i} name={i} className="bg-page ring-1 ring-line" />
                     ))}
                   </dd>
                 </div>

@@ -42,7 +42,7 @@ export function CvAudit() {
   ];
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-4">
         <svg viewBox={`0 0 ${W} ${H + 18}`} className="w-full" role="img" aria-label={`Jitter per frame, ${flagged.length} frames flagged`}>
           {[1, 2, 3].map((v) => (

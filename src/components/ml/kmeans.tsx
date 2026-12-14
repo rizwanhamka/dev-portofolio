@@ -48,7 +48,7 @@ export function KMeansPlayground() {
     });
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)]">
       <svg viewBox={`0 0 ${S} ${S}`} className="aspect-square w-full rounded-md bg-page ring-1 ring-line" role="img" aria-label={`k-means with ${k} clusters, iteration ${state.iter}`}>
         <line x1={S / 2} x2={S / 2} y1={0} y2={S} stroke="rgba(23,23,23,0.06)" />
         <line y1={S / 2} y2={S / 2} x1={0} x2={S} stroke="rgba(23,23,23,0.06)" />

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Pause, Play } from "lucide-react";
 import { timecode } from "@/lib/timecode";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
@@ -18,44 +18,91 @@ export type Clip = { id: string; track: number; label: string; short: string; ki
 const TRACKS = ["Motion", "ML & AI", "Full-stack", "Frontend"];
 const LOOP_SECONDS = 32;
 const FPS = 25;
+const INITIAL_T = 0.02;
+const INITIAL_TIMECODE = timecode(INITIAL_T * LOOP_SECONDS * FPS);
+const INITIAL_PLAYHEAD_STYLE = { left: `${INITIAL_T * 100}%` };
 
 export function HeroTimeline({ clips, previews }: { clips: Clip[]; previews: Record<string, ReactNode> }) {
-  const [t, setT] = useState(0.02);
+  const n = clips.length;
+  const tRef = useRef(INITIAL_T);
+  const [currentIdx, setCurrentIdx] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const [hover, setHover] = useState(false);
+  const [inView, setInView] = useState(true);
+
+  const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const playheadRef = useRef<HTMLDivElement>(null);
+  const timecodeRef = useRef<HTMLSpanElement>(null);
   const scrubbing = useRef(false);
+  const lastFrameRef = useRef(-1);
 
   const reduced = useReducedMotion();
   const autoplay = playing && !reduced;
 
+  const syncDom = useCallback(
+    (nextT: number) => {
+      if (playheadRef.current) {
+        playheadRef.current.style.left = `${nextT * 100}%`;
+      }
+      const frame = Math.floor(nextT * LOOP_SECONDS * FPS);
+      if (frame !== lastFrameRef.current) {
+        lastFrameRef.current = frame;
+        if (timecodeRef.current) {
+          timecodeRef.current.textContent = timecode(frame);
+        }
+      }
+      const nextIdx = Math.min(n - 1, Math.floor(nextT * n));
+      setCurrentIdx((prev) => (prev === nextIdx ? prev : nextIdx));
+    },
+    [n],
+  );
+
+  // Pause rAF when scrolled out of the viewport
   useEffect(() => {
-    if (!autoplay || hover) return;
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!autoplay || !inView) return;
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
-      const dt = (now - last) / 1000;
+      // Keeps playing under the pointer; only a drag on the track holds the playhead
+      if (!document.hidden && !scrubbing.current) {
+        const dt = Math.min(0.1, (now - last) / 1000);
+        tRef.current = (tRef.current + dt / LOOP_SECONDS) % 1;
+        syncDom(tRef.current);
+      }
       last = now;
-      setT((v) => (v + dt / LOOP_SECONDS) % 1);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [autoplay, hover]);
+  }, [autoplay, inView, syncDom]);
 
-  const n = clips.length;
-  const current = clips[Math.min(n - 1, Math.floor(t * n))];
+  const current = clips[currentIdx];
+
+  const setPosition = (nextT: number) => {
+    tRef.current = nextT;
+    syncDom(nextT);
+    if (trackRef.current) {
+      trackRef.current.setAttribute("aria-valuenow", String(Math.round(nextT * 100)));
+    }
+  };
 
   const scrub = (clientX: number) => {
     const r = trackRef.current!.getBoundingClientRect();
-    setT(Math.min(0.999, Math.max(0, (clientX - r.left) / r.width)));
+    setPosition(Math.min(0.999, Math.max(0, (clientX - r.left) / r.width)));
   };
 
   return (
     <div
+      ref={rootRef}
       className="overflow-hidden rounded-lg border border-line bg-page shadow-frame"
-      onPointerEnter={() => setHover(true)}
-      onPointerLeave={() => setHover(false)}
     >
       {/* Viewer */}
       <div className="relative bg-wash">
@@ -64,7 +111,10 @@ export function HeroTimeline({ clips, previews }: { clips: Clip[]; previews: Rec
             <div
               key={c.id}
               aria-hidden={c.id !== current.id}
-              className={cn("absolute inset-0 p-4 transition-opacity duration-[420ms] ease-out sm:p-6", c.id === current.id ? "opacity-100" : "pointer-events-none opacity-0")}
+              className={cn(
+                "absolute inset-0 p-4 transition-opacity duration-[420ms] ease-out sm:p-6",
+                c.id === current.id ? "opacity-100" : "pointer-events-none opacity-0",
+              )}
             >
               <div className="h-full overflow-hidden rounded-sm shadow-frame ring-1 ring-line">{previews[c.id]}</div>
             </div>
@@ -81,7 +131,9 @@ export function HeroTimeline({ clips, previews }: { clips: Clip[]; previews: Rec
         >
           {autoplay ? <Pause size={16} strokeWidth={1.5} /> : <Play size={16} strokeWidth={1.5} />}
         </button>
-        <span className="font-mono text-meta text-ink-2 tabular">{timecode(t * LOOP_SECONDS * FPS)}</span>
+        <span ref={timecodeRef} className="font-mono text-meta text-ink-2 tabular">
+          {INITIAL_TIMECODE}
+        </span>
         <span className="min-w-0 truncate text-caption text-ink">
           {current.label}
           <span className="hidden text-ink-3 sm:inline"> · {current.kind}</span>
@@ -116,12 +168,12 @@ export function HeroTimeline({ clips, previews }: { clips: Clip[]; previews: Rec
           aria-label="Reel position"
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={Math.round(t * 100)}
-          aria-valuetext={`${current.label}, ${timecode(t * LOOP_SECONDS * FPS)}`}
+          aria-valuenow={Math.round(INITIAL_T * 100)}
+          aria-valuetext={`${current.label}, ${INITIAL_TIMECODE}`}
           tabIndex={0}
           onKeyDown={(e) => {
-            if (e.key === "ArrowRight") setT((v) => Math.min(0.999, v + 1 / n));
-            if (e.key === "ArrowLeft") setT((v) => Math.max(0, v - 1 / n));
+            if (e.key === "ArrowRight") setPosition(Math.min(0.999, tRef.current + 1 / n));
+            if (e.key === "ArrowLeft") setPosition(Math.max(0, tRef.current - 1 / n));
           }}
         >
           {TRACKS.map((name, row) => (
@@ -143,7 +195,7 @@ export function HeroTimeline({ clips, previews }: { clips: Clip[]; previews: Rec
             </div>
           ))}
           {/* Playhead */}
-          <div className="pointer-events-none absolute inset-y-0 w-px bg-accent" style={{ left: `${t * 100}%` }}>
+          <div ref={playheadRef} className="pointer-events-none absolute inset-y-0 w-px bg-accent will-change-[left]" style={INITIAL_PLAYHEAD_STYLE}>
             <span className="absolute -top-px left-1/2 h-2 w-2.5 -translate-x-1/2 rounded-b-[2px] bg-accent" />
           </div>
         </div>

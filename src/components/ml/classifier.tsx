@@ -158,7 +158,7 @@ export function ClassifierPlayground({ compact = false, initial = "moons" as Dat
   const counts = useMemo(() => ({ a: points.filter((p) => !p.label).length, b: points.filter((p) => p.label).length }), [points]);
 
   return (
-    <div className={cn("grid gap-8", compact ? "md:grid-cols-[minmax(0,520px)_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)]")}>
+    <div className={cn("grid grid-cols-1 gap-8", compact ? "md:grid-cols-[minmax(0,520px)_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)]")}>
       <div className="relative">
         <canvas
           ref={canvasRef}

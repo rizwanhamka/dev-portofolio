@@ -83,7 +83,7 @@ export function StateFlow({ config }: { config: FlowConfig }) {
         </button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div>
           <div className="mb-2 text-caption text-ink-2">
             Row in <span className="font-mono text-ink">{config.entity}</span>

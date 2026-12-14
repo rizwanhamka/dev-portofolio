@@ -18,9 +18,9 @@ export function Dot({ color = "var(--color-accent)", className }: { color?: stri
 }
 
 /** Keycap for shortcuts. */
-export function Kbd({ children }: { children: ReactNode }) {
+export function Kbd({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-[4px] border border-line-strong bg-page px-1 font-mono text-[11px] text-ink-2 shadow-hair">
+    <kbd className={cn("inline-flex h-5 min-w-5 items-center justify-center rounded-[4px] border border-line-strong bg-page px-1 font-mono text-[11px] text-ink-2 shadow-hair", className)}>
       {children}
     </kbd>
   );

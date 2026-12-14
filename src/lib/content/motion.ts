@@ -24,7 +24,7 @@ export const motionPieces: MotionPiece[] = [
     year: "2026",
     tools: ["After Effects", "Photoshop", "Illustrator"],
     youtube: "x_Kv4dauHxw",
-    thumb: "https://i.ytimg.com/vi/x_Kv4dauHxw/hqdefault.jpg",
+    thumb: "https://i.ytimg.com/vi/x_Kv4dauHxw/maxresdefault.jpg",
     note: "Animated end to end in After Effects, with design assets from the design team",
   },
   {
@@ -65,7 +65,7 @@ export const motionPieces: MotionPiece[] = [
     year: "2025",
     tools: ["After Effects", "Premiere Pro", "DaVinci Resolve", "Blender"],
     youtube: "uq9dm2gVofQ",
-    thumb: "/motion/afmov25.webp",
+    thumb: "https://i.ytimg.com/vi/uq9dm2gVofQ/maxresdefault.jpg",
   },
   {
     slug: "sribu-daya",
@@ -95,7 +95,7 @@ export const motionPieces: MotionPiece[] = [
     year: "2025",
     tools: ["After Effects"],
     youtube: "m_987sgXQ38",
-    thumb: "/motion/opening.webp",
+    thumb: "https://i.ytimg.com/vi/m_987sgXQ38/maxresdefault.jpg",
   },
   {
     slug: "pionir-bumper-2025",
@@ -105,7 +105,7 @@ export const motionPieces: MotionPiece[] = [
     year: "2025",
     tools: ["After Effects", "Blender", "Illustrator"],
     youtube: "dG0li3pYtkY",
-    thumb: "/motion/bumper25.webp",
+    thumb: "https://i.ytimg.com/vi/dG0li3pYtkY/maxresdefault.jpg",
   },
   {
     slug: "liga-trpl",
