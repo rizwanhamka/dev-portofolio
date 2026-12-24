@@ -38,7 +38,7 @@ export function Section({
     <section id={id} data-marker={label} className={cn("scroll-mt-24 py-20 md:py-32", className)}>
       <Container>
         {(title || label) && (
-          <header className="mb-10 grid gap-6 md:mb-16 md:grid-cols-12 md:items-end">
+          <header className="scroll-in mb-10 grid gap-6 md:mb-16 md:grid-cols-12 md:items-end">
             <div className="md:col-span-8">
               {label && <SectionLabel timecode={timecode} label={label} />}
               {title && <H2 className="mt-4">{title}</H2>}

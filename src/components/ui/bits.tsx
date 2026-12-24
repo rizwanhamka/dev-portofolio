@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { CountUp } from "@/components/ui/count-up";
 
 /** Quiet chip for stack items and filters. 12 mono on the raised surface. */
 export function Tag({ children, className }: { children: ReactNode; className?: string }) {
@@ -73,7 +74,9 @@ export function TextLink({
 export function Stat({ value, label, className }: { value: string; label: string; className?: string }) {
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <span className="tabular text-h3 font-[450] tracking-[-0.01em] text-ink md:text-[2rem] md:leading-[2.25rem]">{value}</span>
+      <span className="tabular text-h3 font-[450] tracking-[-0.01em] text-ink md:text-[2rem] md:leading-[2.25rem]">
+        <CountUp value={value} />
+      </span>
       <span className="text-caption text-ink-3">{label}</span>
     </div>
   );

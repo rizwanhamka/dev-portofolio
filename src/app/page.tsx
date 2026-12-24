@@ -24,7 +24,7 @@ const CLIPS: Clip[] = [
   { id: "bem-km-sv-ugm", track: 3, label: "BEM KM SV UGM", short: "BEM", kind: "Next.js + Supabase platform", href: "/work/bem-km-sv-ugm" },
   { id: "phishing-detector", track: 1, label: "Phishing detector", short: "Phishing", kind: "Calibrated classifier, 97.6% accurate", href: "/work/phishing-detector" },
   { id: "reel-bei", track: 0, label: "BEI, KPEI and KSEI", short: "BEI", kind: "Capital market explainer", href: "/motion" },
-  { id: "perantara-fest", track: 3, label: "Perantara Fest", short: "Perantara", kind: "Concert website", href: "/work/perantara-fest" },
+  { id: "perantara-fest", track: 3, label: "Perantara Fest", short: "Perantara", kind: "Web pitch deck & concert site", href: "/work/perantara-fest" },
   { id: "hana", track: 2, label: "Hana", short: "Hana", kind: "Personal AI assistant", href: "/work/hana" },
   { id: "lab", track: 1, label: "ML lab", short: "Lab", kind: "Classifiers you can train", href: "/lab" },
   { id: "reel-pionir", track: 0, label: "PIONIR Gadjah Mada", short: "PIONIR", kind: "Event bumper, 2026", href: "/motion" },
@@ -124,7 +124,7 @@ export default function Home() {
             ["Regression", "Drag points and watch a polynomial underfit, fit and overfit"],
             ["Clustering", "Step through k-means one assignment at a time"],
           ].map(([t, d]) => (
-            <div key={t} className="border-t border-line pt-4">
+            <div key={t} className="scroll-in border-t border-line pt-4">
               <div className="text-body font-medium text-ink">{t}</div>
               <Caption className="mt-1">{d}</Caption>
             </div>
@@ -181,7 +181,7 @@ export default function Home() {
             <Meta>Tools I reach for</Meta>
             <dl className="mt-3">
               {profile.skills.map((s) => (
-                <div key={s.group} className="grid gap-2 border-t border-line py-4 sm:grid-cols-[140px_1fr]">
+                <div key={s.group} className="scroll-in grid gap-2 border-t border-line py-4 sm:grid-cols-[140px_1fr]">
                   <dt className="text-caption text-ink">{s.group}</dt>
                   <dd className="flex flex-wrap gap-1.5">
                     {s.items.map((i) => (
@@ -199,7 +199,7 @@ export default function Home() {
             <Meta>Experience</Meta>
             <ol className="mt-3">
               {experience.map((e) => (
-                <li key={e.role} className="grid gap-1 border-t border-line py-5 sm:grid-cols-[120px_1fr]">
+                <li key={e.role} className="scroll-in grid gap-1 border-t border-line py-5 sm:grid-cols-[120px_1fr]">
                   <span className="font-mono text-meta text-ink-3 tabular">
                     {e.period}
                     <span className="mt-1 flex items-center gap-1.5 text-ink-3">
@@ -228,7 +228,7 @@ export default function Home() {
             <Meta>Awards</Meta>
             <ul className="mt-3">
               {awards.map((a) => (
-                <li key={a.title + a.org} className="flex items-baseline justify-between gap-4 border-t border-line py-4">
+                <li key={a.title + a.org} className="scroll-in flex items-baseline justify-between gap-4 border-t border-line py-4">
                   <div>
                     <div className="text-body text-ink">{a.title}</div>
                     <div className="text-caption text-ink-2">{a.org}</div>
