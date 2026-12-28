@@ -20,6 +20,7 @@ import { projects } from "@/lib/content/projects";
 import { motionClients, motionPieces } from "@/lib/content/motion";
 
 const CLIPS: Clip[] = [
+  { id: "suitmedia-ideas", track: 2, label: "Suitmedia Ideas", short: "Suitmedia", kind: "Design system & BFF proxy", href: "/work/suitmedia-ideas" },
   { id: "motion-it", track: 2, label: "Motion It!", short: "Motion It!", kind: "Agent-native animation studio", href: "/work/motion-it" },
   { id: "bem-km-sv-ugm", track: 3, label: "BEM KM SV UGM", short: "BEM", kind: "Next.js + Supabase platform", href: "/work/bem-km-sv-ugm" },
   { id: "phishing-detector", track: 1, label: "Phishing detector", short: "Phishing", kind: "Calibrated classifier, 97.6% accurate", href: "/work/phishing-detector" },
@@ -27,17 +28,15 @@ const CLIPS: Clip[] = [
   { id: "perantara-fest", track: 3, label: "Perantara Fest", short: "Perantara", kind: "Web pitch deck & concert site", href: "/work/perantara-fest" },
   { id: "hana", track: 2, label: "Hana", short: "Hana", kind: "Personal AI assistant", href: "/work/hana" },
   { id: "lab", track: 1, label: "ML lab", short: "Lab", kind: "Classifiers you can train", href: "/lab" },
-  { id: "reel-pionir", track: 0, label: "PIONIR Gadjah Mada", short: "PIONIR", kind: "Event bumper, 2026", href: "/motion" },
 ];
 
 const reel = (slug: string) => motionPieces.find((m) => m.slug === slug)!;
 
 export default function Home() {
   const previews = {
-    ...Object.fromEntries(["motion-it", "bem-km-sv-ugm", "phishing-detector", "perantara-fest", "hana"].map((id) => [id, <ProjectCover key={id} slug={id} className="rounded-none shadow-none ring-0" />])),
+    ...Object.fromEntries(["suitmedia-ideas", "motion-it", "bem-km-sv-ugm", "phishing-detector", "perantara-fest", "hana"].map((id) => [id, <ProjectCover key={id} slug={id} className="rounded-none shadow-none ring-0" />])),
     lab: <LabStill />,
     "reel-bei": <MotionStill piece={reel("bei-kpei-ksei")} label />,
-    "reel-pionir": <MotionStill piece={reel("pionir-bumper-2026")} label />,
   };
 
   const items = projects.map((p) => ({
@@ -98,7 +97,7 @@ export default function Home() {
         id="work"
         label="Selected work"
         timecode="01"
-        title="Fourteen projects, from campus platforms to a model in your browser"
+        title="Fifteen projects, from campus platforms to a model in your browser"
         intro="Frontend that tells a story, full-stack systems you can poke at, and ML you can train. Every case study has a working part."
         className="border-t border-line"
       >

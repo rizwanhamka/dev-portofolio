@@ -28,6 +28,8 @@ const SignForgeDemo = dynamic(() => import("./real").then((m) => m.SignForgeDemo
 const Graph = dynamic(() => import("./real").then((m) => m.NamedGraph), { loading: Loading });
 const GempaLive = dynamic(() => import("./gempa").then((m) => m.GempaLive), { loading: Loading });
 const GempaPipeline = dynamic(() => import("./gempa").then((m) => m.GempaPipeline), { loading: Loading });
+const SuitmediaBffLab = dynamic(() => import("./suitmedia").then((m) => m.SuitmediaBffLab), { loading: Loading });
+const SuitmediaUiLab = dynamic(() => import("./suitmedia").then((m) => m.SuitmediaUiLab), { loading: Loading });
 const ChiffonBranch = dynamic(() => import("./chiffon").then((m) => m.ChiffonBranch), { loading: Loading });
 const LspFlow = dynamic(() => import("./lsp").then((m) => m.LspFlow), { loading: Loading });
 const LspPleno = dynamic(() => import("./lsp").then((m) => m.LspPleno), { loading: Loading });
@@ -99,5 +101,9 @@ export function ModuleView({ module }: { module: ModuleKey }) {
       return <GempaLive />;
     case "gempa-pipeline":
       return <GempaPipeline />;
+    case "suitmedia-bff":
+      return <SuitmediaBffLab />;
+    case "suitmedia-ui":
+      return <SuitmediaUiLab />;
   }
 }

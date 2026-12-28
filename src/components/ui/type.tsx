@@ -30,10 +30,10 @@ function make<D extends ElementType>(defaultTag: D, base: string) {
   };
 }
 
-export const Display = make("h1", "text-[2.5rem] leading-[2.75rem] tracking-[-0.025em] md:text-display font-[450] text-ink");
-export const H2 = make("h2", "text-h3 md:text-h2 font-[450] text-ink");
-export const H3 = make("h3", "text-title md:text-h3 font-[450] tracking-[-0.01em] text-ink");
-export const Title = make("h3", "text-title font-medium text-ink");
+export const Display = make("h1", "text-[2.5rem] leading-[2.75rem] tracking-[-0.025em] md:text-display font-semibold text-ink");
+export const H2 = make("h2", "text-h3 md:text-h2 font-semibold text-ink");
+export const H3 = make("h3", "text-title md:text-h3 font-semibold tracking-[-0.01em] text-ink");
+export const Title = make("h3", "text-title font-semibold text-ink");
 export const Lead = make("p", "text-lead text-ink-2 max-w-[36rem]");
 export const Body = make("p", "text-body text-ink-2");
 export const Caption = make("p", "text-caption text-ink-3");

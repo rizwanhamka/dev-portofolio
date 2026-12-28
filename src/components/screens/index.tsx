@@ -4,10 +4,12 @@ import { PerantaraScreen } from "./perantara";
 import { LspScreen } from "./lsp";
 import { MotionItScreen } from "./motion-it";
 import { PhishingScreen } from "./phishing";
+import { SuitmediaScreen } from "./suitmedia";
 import { ChiffonScreen, IdmcScreen, LibraryScreen, SatuSehatScreen, SilaboeScreen, YayasanScreen } from "./more";
 
 /** The cover screen of each project, with the address its browser frame shows. */
 export const SCREENS: Record<string, { url: string; render: () => ReactNode }> = {
+  "suitmedia-ideas": { url: "localhost:3000/ideas", render: () => <SuitmediaScreen /> },
   "motion-it": { url: "localhost:5173/editor", render: () => <MotionItScreen /> },
   "phishing-detector": { url: "phising-detector-ugm.vercel.app", render: () => <PhishingScreen /> },
   "bem-km-sv-ugm": { url: "bemkmsvugm.com", render: () => <BemScreen /> },
