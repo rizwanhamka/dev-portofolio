@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { ArrowDown, ArrowRight, ArrowUpRight, CheckCircle2, Lock, Mail } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, CheckCircle2, GitBranch, Globe, Lock, Mail } from "lucide-react";
 import { profile } from "@/lib/content/profile";
 import { Container, SectionLabel } from "@/components/ui/layout";
 import { TechTag } from "@/components/ui/tech";
 import { Body, Caption, H3, Meta, Title } from "@/components/ui/type";
-import { Stat, TextLink } from "@/components/ui/bits";
+import { Stat } from "@/components/ui/bits";
 import { ProjectCover } from "@/components/site/cover";
 import { ModuleView, ShotGallery } from "@/components/modules/registry";
 import { BilingualCaseShell } from "@/components/modules/suitmedia-case";
@@ -105,7 +105,38 @@ async function CaseStudyContent({ params }: { params: PageProps<"/work/[slug]">[
     return (
       <>
         <Container className="pt-5">
-          <p className="max-w-[42rem] text-lead text-ink-2">{summary}</p>
+          <p className="max-w-[46rem] text-lead text-ink-2">{summary}</p>
+
+          {/* High-visibility Launch Bar so HR/Tech Leads immediately spot live app & repo links */}
+          {p.links.length > 0 && (
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              {p.links.map((l, idx) => {
+                const isPrimary = idx === 0;
+                const isRepo = /git/i.test(l.label) || /git(lab|hub)/i.test(l.href);
+                return (
+                  <a
+                    key={l.href + l.label}
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={
+                      isPrimary
+                        ? "group inline-flex h-10 items-center gap-2 rounded-full bg-accent px-5 text-caption font-semibold text-white transition-colors duration-150 hover:bg-accent-ink"
+                        : "group inline-flex h-10 items-center gap-2 rounded-full border border-accent/30 bg-accent-soft px-4 text-caption font-medium text-accent-ink transition-colors duration-150 hover:border-accent hover:bg-accent hover:text-white"
+                    }
+                  >
+                    {isRepo ? <GitBranch size={14} strokeWidth={1.75} /> : <Globe size={14} strokeWidth={1.75} />}
+                    <span>{l.label}</span>
+                    <ArrowUpRight
+                      size={14}
+                      strokeWidth={1.75}
+                      className="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </a>
+                );
+              })}
+            </div>
+          )}
 
           <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-line pt-8 md:grid-cols-4">
             <Fact label={copy.roleLabel}>{copy.roleValue}</Fact>
@@ -113,11 +144,22 @@ async function CaseStudyContent({ params }: { params: PageProps<"/work/[slug]">[
             <Fact label={copy.yearLabel}>{p.year}</Fact>
             <Fact label={copy.linksLabel}>
               {p.links.length ? (
-                <span className="flex flex-col items-start gap-1">
+                <span className="flex flex-col items-start gap-2">
                   {p.links.map((l) => (
-                    <TextLink key={l.href + l.label} href={l.href} className="text-caption">
-                      {l.label}
-                    </TextLink>
+                    <a
+                      key={l.href + l.label}
+                      href={l.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex items-center gap-1 rounded-xs border border-accent/25 bg-accent-soft px-2 py-0.5 text-caption font-medium text-accent-ink transition-colors duration-150 hover:border-accent hover:bg-accent hover:text-white"
+                    >
+                      <span>{l.label}</span>
+                      <ArrowUpRight
+                        size={13}
+                        strokeWidth={1.75}
+                        className="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </a>
                   ))}
                 </span>
               ) : (
@@ -162,14 +204,14 @@ async function CaseStudyContent({ params }: { params: PageProps<"/work/[slug]">[
                         href={primaryLiveHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ink px-4 text-caption font-medium text-white transition-opacity duration-150 hover:opacity-85"
+                        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-caption font-semibold text-white transition-colors duration-150 hover:bg-accent-ink"
                       >
                         {copy.openLiveLabel}
                         <ArrowUpRight size={14} strokeWidth={1.75} />
                       </a>
                       <a
                         href="#proof-section"
-                        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong bg-page px-4 text-caption font-medium text-ink transition-colors duration-150 hover:border-accent hover:text-accent-ink"
+                        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-accent/30 bg-page px-4 text-caption font-medium text-accent-ink transition-colors duration-150 hover:border-accent hover:bg-accent-soft"
                       >
                         {copy.locale === "id" ? "Lihat bukti 1–5" : "Jump to 1–5 proof"}
                         <ArrowDown size={13} strokeWidth={1.75} />
@@ -207,7 +249,7 @@ async function CaseStudyContent({ params }: { params: PageProps<"/work/[slug]">[
         </Container>
 
         <Container className="mt-12 md:mt-16">
-          <div className="rounded-xl bg-wash p-4 sm:p-8 md:p-12">
+          <div className="rounded-xl bg-wash p-4 sm:p-6 md:p-8">
             <ProjectCover slug={p.slug} priority />
           </div>
         </Container>

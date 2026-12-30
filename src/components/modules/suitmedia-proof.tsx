@@ -125,12 +125,19 @@ function VisualDiagram({ kind }: { kind: ProofVisualKey }) {
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex flex-wrap items-center justify-between gap-2 rounded-xs border border-line bg-wash px-3.5 py-2.5 transition-colors hover:border-accent"
+              className="group flex flex-wrap items-center justify-between gap-2 rounded-sm border border-accent/25 bg-accent-soft/60 px-3.5 py-2.5 transition-colors hover:border-accent hover:bg-accent-soft"
             >
-              <span className="text-[11px] font-medium text-ink-3">{link.label}</span>
-              <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[11px] font-medium text-accent-ink break-all">
-                {link.display}
-                <ArrowUpRight size={13} className="shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <div className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
+                <span className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-wide text-ink-3">
+                  {link.label}
+                </span>
+                <span className="font-mono text-[11px] font-semibold text-accent-ink underline decoration-accent/40 underline-offset-4 break-all group-hover:decoration-accent">
+                  {link.display}
+                </span>
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 font-mono text-[10px] font-medium text-white transition-opacity group-hover:opacity-90">
+                Open
+                <ArrowUpRight size={11} />
               </span>
             </a>
           ))}

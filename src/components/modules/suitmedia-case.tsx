@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { GlassTabs } from "@/components/liquid-glass";
+import { Container } from "@/components/ui/layout";
 
 export type Locale = "en" | "id";
 
@@ -22,13 +23,13 @@ export function BilingualCaseShell({
 
   return (
     <>
-      <div className="mx-auto w-full max-w-[1248px] px-6 pt-10 md:px-8 md:pt-16">
+      <Container className="pt-10 md:pt-16">
         <div className="animate-rise flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <span className="font-mono text-meta text-ink-3 tabular">
               {locale === "id" ? kickerId : kickerEn}
             </span>
-            <h1 className="mt-4 max-w-[16ch] text-[2.5rem] leading-[2.75rem] font-semibold tracking-[-0.025em] text-ink md:text-[4rem] md:leading-[4.25rem] md:tracking-[-0.03em]">
+            <h1 className="mt-4 text-[2.5rem] leading-[2.75rem] font-semibold tracking-[-0.025em] text-ink md:text-[4rem] md:leading-[4.25rem] md:tracking-[-0.03em]">
               {title}
             </h1>
           </div>
@@ -44,7 +45,7 @@ export function BilingualCaseShell({
             />
           </div>
         </div>
-      </div>
+      </Container>
 
       {locale === "id" ? idView : enView}
     </>

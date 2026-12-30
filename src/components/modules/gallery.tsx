@@ -23,14 +23,14 @@ export function Gallery({ shots }: { shots: Shot[] }) {
               <GlassTabs aria-label="Screen" value={String(i)} onValueChange={(v) => v && setI(Number(v))} options={wides.map((s, k) => ({ value: String(k), label: s.label }))} />
             </div>
           )}
-          <div className="mx-auto w-full max-w-[920px]">
+          <div className="w-full">
             {shot.frame === "plain" ? (
               <div className="overflow-hidden rounded-md shadow-frame ring-1 ring-line">
-                <Image quality={90} src={shot.src} alt={shot.label} width={1600} height={1000} className="h-auto w-full" sizes="(min-width: 1024px) 920px, 100vw" />
+                <Image quality={90} src={shot.src} alt={shot.label} width={1600} height={1000} className="h-auto w-full" sizes="(min-width: 1024px) 1184px, 100vw" />
               </div>
             ) : (
               <BrowserFrame url={shot.url ?? shot.label}>
-                <Image quality={90} src={shot.src} alt={shot.label} width={1600} height={1000} className="h-auto w-full" sizes="(min-width: 1024px) 920px, 100vw" />
+                <Image quality={90} src={shot.src} alt={shot.label} width={1600} height={1000} className="h-auto w-full" sizes="(min-width: 1024px) 1184px, 100vw" />
               </BrowserFrame>
             )}
           </div>
