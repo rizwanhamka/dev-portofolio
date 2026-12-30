@@ -16,6 +16,7 @@ const PipelineRun = dynamic(() => import("./pipeline").then((m) => m.PipelineRun
 const MotionItEditor = dynamic(() => import("./motionit").then((m) => m.MotionItEditor), { loading: Loading });
 const CvAudit = dynamic(() => import("./cvaudit").then((m) => m.CvAudit), { loading: Loading });
 const PhishingLab = dynamic(() => import("@/components/ml/phishing").then((m) => m.PhishingLab), { loading: Loading });
+const DigitRecognizerLab = dynamic(() => import("@/components/ml/digit").then((m) => m.DigitRecognizerLab), { loading: Loading });
 const ModelEval = dynamic(() => import("@/components/ml/phishing").then((m) => m.ModelEval), { loading: Loading });
 const DataExplorer = dynamic(() => import("@/components/ml/phishing").then((m) => m.DataExplorer), { loading: Loading });
 const ComponentSystem = dynamic(() => import("./previews").then((m) => m.ComponentSystem), { loading: Loading });
@@ -47,6 +48,8 @@ export function ModuleView({ module, locale = "en" }: { module: ModuleKey; local
       return <CvAudit />;
     case "phishing-lab":
       return <PhishingLab />;
+    case "digit-lab":
+      return <DigitRecognizerLab />;
     case "model-eval":
       return <ModelEval />;
     case "data-explorer":

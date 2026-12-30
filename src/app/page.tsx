@@ -97,7 +97,7 @@ export default function Home() {
         id="work"
         label="Selected work"
         timecode="01"
-        title="Fifteen projects, from campus platforms to a model in your browser"
+        title="Sixteen projects, from campus platforms to a model in your browser"
         intro="Frontend that tells a story, full-stack systems you can poke at, and ML you can train. Every case study has a working part."
         className="border-t border-line"
       >
@@ -117,11 +117,12 @@ export default function Home() {
         <div className="rounded-xl border border-line bg-page p-5 md:p-8">
           <LazyClassifier compact />
         </div>
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 md:grid-cols-4">
           {[
             ["Classification", "Logistic regression, k-NN and a neural net on four datasets"],
             ["Regression", "Drag points and watch a polynomial underfit, fit and overfit"],
             ["Clustering", "Step through k-means one assignment at a time"],
+            ["Digit recognition", "Draw 0–9 for a 10-neuron NumPy net with live ReLU inspection"],
           ].map(([t, d]) => (
             <div key={t} className="scroll-in border-t border-line pt-4">
               <div className="text-body font-medium text-ink">{t}</div>

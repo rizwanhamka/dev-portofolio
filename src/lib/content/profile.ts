@@ -26,7 +26,7 @@ export const profile = {
   // The four numbers a recruiter should leave with
   facts: [
     { value: "3.86", label: "GPA out of 4.00 at UGM" },
-    { value: "14", label: "Software projects shipped or in production" },
+    { value: "16", label: "Software projects shipped or in production" },
     { value: "97.65%", label: "Accuracy of the deployed phishing model" },
     { value: "500+", label: "Motion, VFX and 3D deliveries since 2020" },
   ],

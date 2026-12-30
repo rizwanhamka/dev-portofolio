@@ -52,7 +52,8 @@ export type ModuleKey =
   | "erd-hana"
   | "signforge-demo"
   | "gempa-live"
-  | "gempa-pipeline";
+  | "gempa-pipeline"
+  | "digit-lab";
 
 export type Shot = { src: string; label: string; url?: string; frame?: "browser" | "plain" | "portrait" };
 
@@ -748,6 +749,74 @@ return NextResponse.json({ data: projectedData, meta }, {
         module: "gempa-pipeline",
         title: "Run the pipeline",
         caption: "The same steps as main.py, with the real data shapes at each stage",
+      },
+    ],
+  },
+  {
+    slug: "digit-recognizer",
+    title: "MNIST digit recognizer",
+    kind: "From-scratch NumPy neural network & canvas",
+    client: "Personal project",
+    year: "2025",
+    role: "ML & full-stack developer",
+    tracks: ["ml", "frontend"],
+    stack: ["Python", "NumPy", "Flask", "JavaScript", "Canvas API", "Vercel"],
+    summary: "A 2-layer neural network built from scratch in pure NumPy (7,960 weights, 64.6 KB) serving live 0–9 digit inference behind an HTML5 Canvas MNIST preprocessor",
+    outcomes: [
+      "Pure NumPy forward pass (784 → 10 ReLU → 10 Softmax) with zero deep-learning frameworks at inference time",
+      "Client-side MNIST preprocessing pipeline: bounding box crop, center-of-mass shift, 3×3 Gaussian smoothing and intensity normalization",
+      "Deployed as a 64.6 KB modelv2.npz payload on Flask + Vercel serverless, running identically in-browser below",
+    ],
+    links: [
+      { label: "GitHub (frontend)", href: "https://github.com/rizwanhamka/Digit-Recognizer-Rizwan" },
+      { label: "Live Flask API", href: "https://flask-digit-recognizer-v2.vercel.app/predict" },
+    ],
+    privateNote: "The Flask inference repository (flask-digit-recognizer-v2) is private; the live /predict endpoint and trained modelv2.npz weights are running directly in the lab below.",
+    story: [
+      {
+        type: "chapter",
+        label: "Motivation",
+        title: "Understanding every matrix multiply before reaching for a framework",
+        body: [
+          "Most handwritten digit demos pull in TensorFlow or PyTorch and hide the maths behind three lines of API calls. I built this small project to trace the entire path myself: **784 input pixels**, a **10-unit ReLU hidden layer** (`W1: 10×784`, `b1: 10×1`), and a **10-class Softmax output** (`W2: 10×10`, `b2: 10×1`) implemented with nothing but `numpy`.",
+          "Because the entire trained network (`modelv2.npz`) weighs only ==64.6 KB== (==7,960 parameters==), it deploys cleanly to Vercel's Python serverless runtime with just `Flask`, `Flask-Cors`, and `numpy`, and the exact same weights run live in your browser below.",
+        ],
+        takeaway: "Every number in the probability bars and hidden-layer heatmaps below comes from the actual trained modelv2.npz weights.",
+      },
+      {
+        type: "facts",
+        items: [
+          { value: "7,960", label: "Total weights and biases in modelv2.npz" },
+          { value: "64.6 KB", label: "Compressed NumPy archive size on disk" },
+          { value: "28 × 28", label: "MNIST pixel grid preprocessed client-side" },
+          { value: "10", label: "ReLU hidden units driving all 10 classes" },
+        ],
+      },
+      {
+        type: "module",
+        module: "digit-lab",
+        title: "Draw a digit and inspect the 10 hidden neurons",
+        caption: "Runs the exact modelv2.npz forward pass in TypeScript as you draw; press Verify on Flask API to send the 784-integer payload to the live Vercel endpoint",
+      },
+      {
+        type: "chapter",
+        label: "Preprocessing",
+        title: "Why raw mouse strokes fail MNIST without centering",
+        body: [
+          "A plain 10-neuron dense network has no convolutional translation invariance—if you draw a `3` slightly off to the left, the raw pixels miss the learned weights. To match the MNIST dataset distribution, `sketch.js` applies four steps before flattening to 784 integers: **bounding-box extraction** (`> 0.1`), **center-of-mass recentering** onto `(14, 14)`, a **3×3 Gaussian smoothing kernel**, and **max intensity normalization**.",
+          "Switch the canvas tab above to `28×28 input` to inspect the exact tensor the network sees after centering and smoothing.",
+        ],
+      },
+      {
+        type: "list",
+        label: "Architecture",
+        title: "From canvas pointer event to JSON response",
+        items: [
+          { title: "Radial soft brush", body: "Paints onto a 28×28 grid with linear distance falloff (radius 2 cells, intensity 0.35), producing anti-aliased strokes closer to scanned MNIST ink." },
+          { title: "Center-of-mass shift", body: "Crops the active bounding box and translates its weighted centroid to the 14×14 midpoint so off-centre digits land inside the receptive fields." },
+          { title: "Pure NumPy inference", body: "api/index.py loads modelv2.npz once on cold start, reshapes image_data to (784, 1) / 255.0, and computes ReLU(W1·X + b1) then Softmax(W2·A1 + b2)." },
+          { title: "Browser parity check", body: "The portfolio embeds the same float32 weights for 0 ms feedback while letting you verify parity against the live Flask endpoint in one click." },
+        ],
       },
     ],
   },

@@ -10,6 +10,7 @@ const Classifier = dynamic(() => import("./classifier").then((m) => m.Classifier
 const Regression = dynamic(() => import("./regression").then((m) => m.RegressionPlayground), { loading: fallback(520) });
 const KMeans = dynamic(() => import("./kmeans").then((m) => m.KMeansPlayground), { loading: fallback(520) });
 const Phishing = dynamic(() => import("./phishing").then((m) => m.PhishingLab), { loading: fallback(520) });
+const DigitRecognizer = dynamic(() => import("./digit").then((m) => m.DigitRecognizerLab), { loading: fallback(520) });
 
 export const LazyClassifier = ({ compact }: { compact?: boolean }) => (
   <Defer height={compact ? 560 : 620}>
@@ -29,5 +30,10 @@ export const LazyKMeans = () => (
 export const LazyPhishing = () => (
   <Defer height={520}>
     <Phishing />
+  </Defer>
+);
+export const LazyDigitRecognizer = ({ compact }: { compact?: boolean }) => (
+  <Defer height={compact ? 520 : 620}>
+    <DigitRecognizer compact={compact} />
   </Defer>
 );

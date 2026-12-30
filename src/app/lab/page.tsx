@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Container, Section } from "@/components/ui/layout";
 import { Meta } from "@/components/ui/type";
 import { TextLink } from "@/components/ui/bits";
-import { LazyClassifier, LazyKMeans, LazyPhishing, LazyRegression } from "@/components/ml/lazy";
+import { LazyClassifier, LazyDigitRecognizer, LazyKMeans, LazyPhishing, LazyRegression } from "@/components/ml/lazy";
 
 export const metadata: Metadata = {
   title: "ML lab",
@@ -52,6 +52,20 @@ export default function Lab() {
       >
         <div className="rounded-xl border border-line bg-page p-5 md:p-8">
           <LazyPhishing />
+        </div>
+      </Section>
+
+      <Section
+        id="digits"
+        label="Vision"
+        timecode="05"
+        title="Draw a digit for a 10-neuron net"
+        intro="A 784 → 10 ReLU → 10 Softmax network built from scratch in NumPy. Draw on the 28×28 canvas to watch all 10 hidden neurons fire, or verify against the live Flask API."
+        aside={<TextLink href="/work/digit-recognizer">Read the case study</TextLink>}
+        className="border-t border-line"
+      >
+        <div className="rounded-xl border border-line bg-page p-5 md:p-8">
+          <LazyDigitRecognizer />
         </div>
       </Section>
     </>

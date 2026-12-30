@@ -79,6 +79,7 @@ function backgroundTasks(prefetch: (href: string) => void): Task[] {
     () => import("@/components/modules/cvaudit"),
     () => import("@/components/modules/previews"),
     () => import("@/components/ml/phishing"),
+    () => import("@/components/ml/digit"),
     () => import("@/components/ml/regression"),
     () => import("@/components/ml/kmeans"),
   ];
