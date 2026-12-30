@@ -57,7 +57,7 @@ export type ModuleKey =
 export type Shot = { src: string; label: string; url?: string; frame?: "browser" | "plain" | "portrait" };
 
 export type Block =
-  | { type: "chapter"; label: string; title: string; body: string[] }
+  | { type: "chapter"; label: string; title: string; body: string[]; takeaway?: string }
   | { type: "module"; module: ModuleKey; title: string; caption: string }
   | { type: "gallery"; title: string; caption: string; shots: Shot[] }
   | { type: "facts"; items: { value: string; label: string }[] }
@@ -98,18 +98,20 @@ export const projects: Project[] = [
       "Refresh-safe URL state (?page, ?size, ?sort) with automatic out-of-range page clamping and lazy-loaded 3:2 WebP cards",
     ],
     links: [
-      { label: "Live site", href: "https://project-test-ahmad-rizwan.vercel.app/" },
-      { label: "GitLab", href: "https://gitlab.com/rizwanhamka/project-test-ahmad-rizwan" },
+      { label: "Live site (Vercel)", href: "https://project-test-ahmad-rizwan.vercel.app/" },
+      { label: "Custom domain", href: "https://suitmedia-ideas.rizwanworks.site/" },
+      { label: "GitLab repo", href: "https://gitlab.com/rizwanhamka/project-test-ahmad-rizwan" },
     ],
     story: [
       {
         type: "chapter",
-        label: "01 · Design system",
+        label: "Design system",
         title: "Starting from the live site with Font Ninja, not guessing tokens",
         body: [
-          "Before writing any component, I audited the live suitmedia.com/ideas page using **Font Ninja** and DOM inspection. That confirmed the brand uses **Inter (Variable, Medium and SemiBold)** for navigation and controls, paired with #FF6700 primary orange and neutral surfaces (#F9F9F9, #F2F2F2, #E5E7EB), while the editorial card dates and titles in the brief use **Roboto Condensed**.",
-          "I encoded those findings into a **three-tier CSS variable system** (primitive palette, semantic tokens, and component radii/shadows) in tokens.css, then wired up the official **site-logo.webp** and a square-padded **64×64 icon.png / favicon.ico** so the brand identity stays consistent across every viewport.",
+          "Before writing any component, I audited the live `suitmedia.com/ideas` page using **Font Ninja** and DOM inspection. That confirmed the brand uses ==Inter (Variable, Medium & SemiBold)== for navigation and controls, paired with #FF6700 primary orange and neutral surfaces (#F9F9F9, #F2F2F2, #E5E7EB), while the editorial card dates and titles in the brief use ==Roboto Condensed==.",
+          "I encoded those findings into a **three-tier CSS variable system** (primitive palette, semantic tokens, and component radii/shadows) in `tokens.css`, then wired up the official `site-logo.webp` and a square-padded **64×64** `icon.png` / `favicon.ico` so the brand identity stays consistent across every viewport.",
         ],
+        takeaway: "Why this matters for HR & teams: Tokens are centralized in tokens.css instead of scattered hex codes, so rebranding or scaling to new Suitmedia pages takes minutes.",
       },
       {
         type: "gallery",
@@ -121,12 +123,13 @@ export const projects: Project[] = [
       },
       {
         type: "chapter",
-        label: "02 · Upstream audit & fallback",
+        label: "Upstream audit & fallback",
         title: "Handling 403 upstream media with Real-ESRGAN and WebP",
         body: [
-          "All post data (**274 articles**, titles, dates, slugs, pagination metadata, and sorting) is fetched **live** from https://suitmedia-backend.suitdev.com/api/ideas. However, auditing the returned small_image and medium_image URLs on assets.suitdev.com showed CloudFront/S3 returning **HTTP 403 AccessDenied XML**.",
-          "Instead of shipping broken image icons or leaving blank gray boxes, IdeaCard still **attempts the live API URL first** and falls back cleanly on onError to cropped reference frames from the brief that I upscaled with **Real-ESRGAN** and compressed to **WebP**. If Suitmedia re-opens public read access on S3 later, the live API thumbnails appear automatically with zero code changes.",
+          "All post data (==274 live articles==, titles, dates, slugs, pagination metadata, and sorting) is fetched live from `https://suitmedia-backend.suitdev.com/api/ideas`. However, auditing the returned `small_image` and `medium_image` URLs on `assets.suitdev.com` showed CloudFront/S3 returning ==HTTP 403 AccessDenied XML==.",
+          "Instead of shipping broken image icons or leaving blank gray boxes, `IdeaCard` still **attempts the live API URL first** and falls back cleanly on `onError` to cropped reference frames upscaled with **Real-ESRGAN** and compressed to **WebP**. If Suitmedia re-opens public read access on S3 later, live API thumbnails appear automatically with zero code changes.",
         ],
+        takeaway: "Why this matters for HR & teams: Diagnosed the root cause at the HTTP/S3 layer instead of hacking around it, while keeping the live UI resilient and polished.",
       },
       {
         type: "gallery",
@@ -147,26 +150,28 @@ export const projects: Project[] = [
       },
       {
         type: "chapter",
-        label: "03 · Fast & safe BFF",
+        label: "Fast & safe BFF",
         title: "Why a Next.js Route Handler sits in front of the Laravel API",
         body: [
-          "Calling the upstream API directly from the browser hits **CORS restrictions** and pulls megabytes of unused HTML article bodies on every page change. Placing **/api/ideas** in Next.js App Router solves both: it validates page, size (strictly **10, 20, or 50**), and sort (**-published_at** or **published_at**) with **Zod**, strips the heavy content field (**~91% smaller payload**), caches responses with **stale-while-revalidate**, and protects the endpoint with a **per-IP sliding-window rate limiter**.",
+          "Calling the upstream API directly from the browser hits **CORS restrictions** and pulls megabytes of unused HTML article bodies on every page change. Placing `/api/ideas` in Next.js App Router solves both: it validates `page`, `size` (strictly ==10, 20, or 50==), and `sort` (`-published_at` or `published_at`) with **Zod**, strips the heavy `content` field (==~91% smaller payload==), caches responses with `stale-while-revalidate`, and protects the endpoint with a **per-IP sliding-window rate limiter**.",
         ],
+        takeaway: "Why this matters for HR & teams: Treats a frontend test like production software—input validation, response caching, rate limiting, and CSP headers included by default.",
       },
       {
         type: "module",
         module: "suitmedia-bff",
         title: "Probe the BFF proxy, Zod gate and payload projection",
-        caption: "Switch page sizes (including an invalid 99), sort order, and HTML stripping to inspect how /api/ideas validates, clamps, and caches responses",
+        caption: "Switch page sizes (including an invalid 99), sort order, page clamping, and HTML stripping to inspect how /api/ideas validates and caches responses",
       },
       {
         type: "chapter",
-        label: "04 · Motion & URL state",
+        label: "Motion & URL state",
         title: "Scroll-aware header, CMS-ready slanted banner and reload persistence",
         body: [
-          "The fixed header **hides when scrolling down** and **reappears on scroll up** with an **85% translucent backdrop blur**. Below it, the banner uses an **SVG wedge overlay** for its diagonal cut so CMS editors can swap any image without editing the asset, paired with **requestAnimationFrame pure translate3d parallax** (+0.60y background vs -0.25y text) and **prefers-reduced-motion** support.",
-          "Every filter, sort, and page change syncs to **URL query parameters (?page, ?size, ?sort)** so refreshing the browser **never resets the user's position**, and out-of-range pages (such as ?page=99&size=50) **clamp automatically** to the last valid page.",
+          "The fixed header **hides when scrolling down** and **reappears on scroll up** with an ==85% translucent backdrop blur==. Below it, the banner uses an **SVG wedge overlay** for its diagonal cut so CMS editors can swap any image without editing the asset, paired with `requestAnimationFrame` pure `translate3d` parallax (==+0.60y background vs -0.25y text==) and `prefers-reduced-motion` support.",
+          "Every filter, sort, and page change syncs to URL query parameters (`?page`, `?size`, `?sort`) so refreshing the browser **never resets the user's position**, and out-of-range pages (such as `?page=99&size=50`) **clamp automatically** to the last valid page.",
         ],
+        takeaway: "Why this matters for HR & teams: Zero layout shift, zero white scroll gaps, keyboard-accessible custom dropdowns, and shareable bookmarkable URLs.",
       },
       {
         type: "module",
@@ -211,9 +216,9 @@ export const projects: Project[] = [
 else if (delta > 6) setIsVisible(false);
 else if (delta < -6) setIsVisible(true);
 
-className={isScrolled
-  ? "bg-[var(--color-header-transparent)] backdrop-blur-sm shadow-[var(--shadow-header)]"
-  : "bg-[var(--color-header-solid)]"}`,
+const bgClass = isScrolled
+  ? "bg-[var(--color-header-transparent)] backdrop-blur-sm"
+  : "bg-[var(--color-header-solid)]";`,
           },
           {
             id: "banner",
@@ -236,7 +241,7 @@ className={isScrolled
 imageRef.current.style.transform = \`translate3d(0, \${y * 0.6}px, 0)\`;
 textRef.current.style.transform = \`translate3d(0, \${-y * 0.25}px, 0)\`;
 
-<svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute bottom-0 left-0 w-full">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none">
   <polygon points="0,100 100,0 100,100" fill="#ffffff" />
 </svg>`,
           },
@@ -263,8 +268,8 @@ params.set("size", String(next.size ?? size)); // [10, 20, 50]
 params.set("sort", next.sort ?? sort); // -published_at | published_at
 router.replace(\`\${pathname}?\${params.toString()}\`, { scroll: false });
 
-<Image src={imgSrc} alt={item.title} fill loading="lazy" decoding="async" unoptimized
-  onError={() => { if (imgSrc !== fallbackImage) setImgSrc(fallbackImage); }} />
+<Image src={imgSrc} alt={item.title} fill loading="lazy"
+  onError={() => setImgSrc(fallbackImage)} />
 <h2 className="line-clamp-3-strict">{item.title}</h2>`,
           },
           {
@@ -287,7 +292,9 @@ upstreamParams.append("append[]", "medium_image");
 upstreamParams.set("sort", sort);
 
 return NextResponse.json({ data: projectedData, meta }, {
-  headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" },
+  headers: {
+    "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+  },
 });`,
           },
           {
@@ -299,13 +306,14 @@ return NextResponse.json({ data: projectedData, meta }, {
             bullets: [
               {
                 requirement: "Deploy to cloud server & share source code on GitLab repository",
-                visualAnswer: "Deployed to Vercel (https://project-test-ahmad-rizwan.vercel.app/) and pushed to GitLab (https://gitlab.com/rizwanhamka/project-test-ahmad-rizwan) with passing production build and security headers.",
+                visualAnswer: "Deployed to Vercel (project-test-ahmad-rizwan.vercel.app & suitmedia-ideas.rizwanworks.site) and pushed to GitLab (gitlab.com/rizwanhamka/project-test-ahmad-rizwan) with active security headers.",
               },
             ],
             path: "package.json & next.config.ts",
             code: `// Deliverable URLs:
-// Url repository = https://gitlab.com/rizwanhamka/project-test-ahmad-rizwan
-// Url deployment = https://project-test-ahmad-rizwan.vercel.app/`,
+// Url repository = gitlab.com/rizwanhamka/project-test-ahmad-rizwan
+// Url deployment = project-test-ahmad-rizwan.vercel.app
+// Custom domain  = suitmedia-ideas.rizwanworks.site`,
           },
         ],
       },

@@ -39,7 +39,7 @@ export function ShotGallery({ shots }: { shots: Shot[] }) {
   return <GalleryView shots={shots} />;
 }
 
-export function ModuleView({ module }: { module: ModuleKey }) {
+export function ModuleView({ module, locale = "en" }: { module: ModuleKey; locale?: "en" | "id" }) {
   switch (module) {
     case "motionit-editor":
       return <MotionItEditor />;
@@ -102,8 +102,8 @@ export function ModuleView({ module }: { module: ModuleKey }) {
     case "gempa-pipeline":
       return <GempaPipeline />;
     case "suitmedia-bff":
-      return <SuitmediaBffLab />;
+      return <SuitmediaBffLab locale={locale} />;
     case "suitmedia-ui":
-      return <SuitmediaUiLab />;
+      return <SuitmediaUiLab locale={locale} />;
   }
 }
